@@ -6,7 +6,7 @@
 
   Structure
     helpers        small formatting + markup utilities
-    chrome         stage scaling, top bar, gallery dock, flight curtain
+    chrome         stage scaling, top bar, flight curtain
     routes         hash router with a small back stack
     views          welcome, history, nigerian air force, chiefs,
                    college, films, air warfare
@@ -178,7 +178,7 @@
   var WELCOME_SECTION = { key: 'welcome', no: '01', title: 'Welcome' };
 
   var SECTIONS = [
-    { key: 'history', no: '02', title: 'History', short: 'History', blurb: 'Six decades in six chapters', route: '#/history' },
+    { key: 'history', no: '02', title: 'Galleries', short: 'Galleries', blurb: 'The five galleries', route: '#/history' },
     { key: 'naf', no: '03', title: 'Nigerian Air Force', short: 'Air Force', blurb: 'Eras and the full timeline', route: '#/naf' },
     { key: 'chiefs', no: '04', title: 'Chiefs of the Air Staff', short: 'Chiefs', blurb: 'Twenty-three commanders', route: '#/chiefs' },
     { key: 'college', no: '05', title: 'The College', short: 'College', blurb: 'Records of the College', route: '#/college' },
@@ -197,7 +197,6 @@
 
   var state = {
     current: null,
-    stack: [],
     era: 0,
     year: null,
     moment: 0,
@@ -226,34 +225,17 @@
     dom.stage.style.transform = 'scale(' + scale + ')';
   }
 
-  function setChrome(section, opts) {
+  function setChrome(section) {
     var isWelcome = section.key === 'welcome';
     dom.topbar.classList.toggle('hidden', isWelcome);
-    dom.dock.classList.toggle('hidden', isWelcome);
     if (!isWelcome) {
       byId('section-n').textContent = section.no;
       byId('section-title').textContent = section.title;
-      paintDock(section.key);
-      var idx = SECTIONS.map(function (s) { return s.key; }).indexOf(section.key);
-      var prev = idx < 0 ? SECTIONS[SECTIONS.length - 1] : SECTIONS[(idx - 1 + SECTIONS.length) % SECTIONS.length];
-      var next = idx < 0 ? SECTIONS[0] : SECTIONS[(idx + 1) % SECTIONS.length];
-      byId('dock-prev-label').textContent = prev.short;
-      byId('dock-next-label').textContent = next.short;
+      var toGalleries = section.key !== 'history';
+      byId('topbar-back').dataset.route = toGalleries ? '#/history' : '#/welcome';
+      byId('topbar-back-label').textContent = toGalleries ? 'Galleries' : 'Contents';
     }
     document.body.dataset.section = section.key;
-  }
-
-  function paintDock(activeKey) {
-    if (!dom.dockItems.childElementCount) {
-      dom.dockItems.innerHTML = SECTIONS.map(function (s) {
-        return '<button class="dock-item" data-act="go" data-route="' + s.route + '">' +
-          '<span class="dock-n">' + s.no + '</span>' +
-          '<span class="dock-label">' + esc(s.short) + '</span></button>';
-      }).join('');
-    }
-    qsa('.dock-item', dom.dockItems).forEach(function (btn, i) {
-      btn.classList.toggle('is-on', SECTIONS[i].key === activeKey);
-    });
   }
 
   function showCurtain(section, onCovered) {
@@ -322,17 +304,9 @@
     return '#/' + name + (bits.length ? '?' + bits.join('&') : '');
   }
 
-  function navigate(hash, opts) {
-    opts = opts || {};
-    if (!opts.replace && location.hash !== hash) state.stack.push(location.hash || '#/welcome');
+  function navigate(hash) {
     if (location.hash === hash) render();
     else location.hash = hash;
-  }
-
-  function goBack() {
-    var target = state.stack.pop();
-    if (!target || target === location.hash) target = '#/history';
-    navigate(target, { replace: true });
   }
 
   /* ============================================================
@@ -441,48 +415,70 @@
 
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
+  // The deck on this screen stands in for the contents: every gallery except History itself.
+  var DECK = SECTIONS.filter(function (s) { return s.key !== 'history'; });
+
+  // A scan of a page reads badly as a cover, so the Air Force card uses the archive's Jaguar photograph.
+  var SECTION_COVERS = { naf: 'assets/history/image69.jpeg' };
+
+  function sectionPhoto(key) {
+    var i;
+    if (SECTION_COVERS[key]) return SECTION_COVERS[key];
+    if (key === 'naf') {
+      for (i = 0; i < EVENTS.length; i++) if (EVENTS[i].year >= 1970 && EVENTS[i].year <= 1985) return photoOf(EVENTS[i]);
+      return FALLBACK_PHOTO;
+    }
+    if (key === 'chiefs') return CHIEFS.length ? portraitOf(CHIEFS[CHIEFS.length - 1]) : FALLBACK_PHOTO;
+    if (key === 'college') return COLLEGE.hero || FALLBACK_PHOTO;
+    if (key === 'films') {
+      for (i = 0; i < FILMS.length; i++) if (FILMS[i].id !== 'intro') return filmStill(FILMS[i]);
+      return FALLBACK_PHOTO;
+    }
+    return DAW.hero || FALLBACK_PHOTO;
+  }
+
+  function sectionSummary(key) {
+    if (key === 'naf') return 'Six decades, era by era, with every recorded moment on the timeline.';
+    if (key === 'chiefs') return CHIEFS.length + ' Chiefs of the Air Staff, each with a portrait and a record of their tenure.';
+    if (key === 'college') return 'The College and its Air Faculty, 1979 to today, in ' + COLLEGE.items.length + ' records.';
+    if (key === 'films') return FILMS.length + ' short films, played full screen in the kiosk player.';
+    return 'The Department of Air Warfare and its milestones, 1977 to today.';
+  }
+
   function viewHistory(params) {
     var start = parseInt(params && params.chapter, 10);
-    if (!isNaN(start)) state.chapter = Math.max(0, Math.min(DECADES.length - 1, start));
-    var cards = DECADES.map(function (d, i) {
-      var evs = eventsIn(d.from, d.to);
-      var chips = evs.slice(0, 4).map(function (ev) {
-        return '<button class="moment-chip" data-act="moment" data-era="' + i + '" data-year="' + ev.year + '">' +
-          '<span class="d">' + esc(ev.date || ev.year) + '</span>' +
-          '<span class="m">' + esc(ev.title) + '</span></button>';
-      }).join('');
+    if (!isNaN(start)) state.chapter = Math.max(0, Math.min(DECK.length - 1, start));
+    var cards = DECK.map(function (s, i) {
       return '<article class="chapter-card" data-act="chapter" data-index="' + i + '" role="button" tabindex="0">' +
         '<div class="chapter-flip">' +
         '<div class="chapter-face chapter-face--front">' +
-        '<button class="chapter-photo" data-act="lightbox-era" data-era="' + i + '" aria-label="Photographs of ' + esc(d.title) + '">' +
-        imgTag(evs.length ? photoOf(evs[0]) : FALLBACK_PHOTO, d.title) + '</button>' +
+        '<div class="chapter-photo' + (s.key === 'chiefs' ? ' chapter-photo--portrait' : '') + '">' + imgTag(sectionPhoto(s.key), s.title) + '</div>' +
         '<div class="chapter-info">' +
-        '<span class="chapter-range">' + d.from + ' — ' + d.to + '</span>' +
-        '<h3 class="chapter-title">' + esc(d.title) + '</h3>' +
-        '<p class="chapter-summary">' + esc(d.summary) + '</p>' +
-        '<div class="chapter-moments">' + chips + '</div>' +
-        '<button class="chapter-go" data-act="era-more" data-era="' + i + '" data-year="' + (evs.length ? evs[0].year : d.from) + '">' +
-        'Open this era on the timeline' +
+        '<span class="chapter-range">' + s.no + ' · ' + esc(s.short) + '</span>' +
+        '<h3 class="chapter-title">' + esc(s.title) + '</h3>' +
+        '<p class="chapter-summary">' + esc(sectionSummary(s.key)) + '</p>' +
+        '<button class="chapter-go" data-act="go" data-route="' + s.route + '">' +
+        'Open ' + esc(s.short) +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
         '</div></div>' +
         '<div class="chapter-face chapter-face--back">' +
         '<span class="chapter-back-num">' + ROMAN[i] + '</span>' +
-        '<span class="chapter-back-title">' + esc(d.title) + '</span>' +
-        '<span class="chapter-back-range">' + d.from + ' — ' + d.to + '</span>' +
+        '<span class="chapter-back-title">' + esc(s.title) + '</span>' +
+        '<span class="chapter-back-range">' + esc(s.short) + '</span>' +
         '</div></div></article>';
     }).join('');
 
     return {
       html: '<div class="screen-inner history">' +
         '<header class="page-head">' +
-        masthead('The story of the service', 'A history in six chapters',
-          'Turn a card to read its chapter, then touch a moment to find it on the timeline.') +
+        masthead('The story of the service', 'The galleries',
+          'Turn a card to bring it forward, then open the gallery from its button.') +
         '<div class="head-tools"><img class="head-crest" src="assets/icons/naf.png" alt="Nigerian Air Force crest" onerror="this.style.display=\'none\'" /></div>' +
         '</header>' +
         '<div class="chapter-deck" id="chapter-deck">' + cards + '</div>' +
         '</div>',
       after: function () {
-        if (state.chapter >= DECADES.length) state.chapter = 0;
+        if (state.chapter >= DECK.length) state.chapter = 0;
         layoutDeck();
       }
     };
@@ -1053,43 +1049,72 @@
      VIEW — air warfare
      ============================================================ */
 
+  function dawPhotos() {
+    var list = [];
+    if (DAW.hero) list.push({ src: DAW.hero, caption: DAW.heroCaption || DAW.title, date: '' });
+    (DAW.items || []).forEach(function (item) {
+      (item.photos || []).forEach(function (src, i) {
+        list.push({ src: src, caption: i === 0 ? (item.caption || item.title) : item.title, date: item.date || '' });
+      });
+    });
+    return list.length ? list : [{ src: FALLBACK_PHOTO, caption: DAW.title || 'Department of Air Warfare', date: '' }];
+  }
+
   function viewDaw() {
     var items = DAW.items || [];
-    var tiles = items.slice(0, 8).map(function (item, i) {
-      return '<div class="daw-tile" data-act="daw-flip" data-index="' + i + '" role="button" tabindex="0">' +
-        '<div class="daw-tile-inner">' +
-        '<div class="daw-face daw-face--front">' +
-        '<span class="daw-date">' + esc(item.date) + '</span>' +
-        '<span class="daw-tile-title">' + esc(item.title) + '</span>' +
-        '<span class="daw-tile-go">Turn the card' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
-        '</div>' +
-        '<div class="daw-face daw-face--back">' +
-        '<span class="daw-back-date">' + esc(item.date) + '</span>' +
-        '<span class="daw-back-title">' + esc(item.title) + '</span>' +
-        '<span class="daw-back-text">' + esc((item.text && item.text[0]) || '') + '</span>' +
-        '<button class="btn btn--brass btn--sm" data-act="record" data-set="daw" data-index="' + i + '">Read the record</button>' +
-        '</div></div></div>';
+    var cursor = 1;
+
+    var milestones = items.map(function (item, i) {
+      var pics = item.photos || [];
+      var firstIndex = cursor;
+      cursor += pics.length;
+
+      var photo = pics.length
+        ? '<button class="daw-photo" data-act="lightbox-daw" data-index="' + firstIndex + '" aria-label="Photograph: ' + esc(item.title) + '">' +
+          imgTag(pics[0], item.title) +
+          '<span class="daw-zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/><path d="M11 8v6M8 11h6"/></svg></span></button>'
+        : '';
+
+      var thumbs = pics.length > 1
+        ? '<div class="daw-thumbs">' + pics.slice(1).map(function (src, j) {
+          return '<button class="daw-thumb" data-act="lightbox-daw" data-index="' + (firstIndex + j + 1) + '" aria-label="Photograph">' + imgTag(src, item.title) + '</button>';
+        }).join('') + '</div>'
+        : '';
+
+      var paras = (item.text || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+
+      return '<article class="daw-item reveal">' +
+        '<span class="daw-node"></span>' +
+        '<div class="daw-date">' + esc(item.date || '') + '</div>' +
+        '<div class="daw-card">' + photo +
+        '<div class="daw-text">' +
+        '<h3 class="daw-title">' + esc(item.title) + '</h3>' +
+        paras +
+        (item.caption ? '<div class="daw-caption">' + esc(item.caption) + '</div>' : '') +
+        thumbs +
+        '<button class="btn btn--ghost btn--sm daw-read" data-act="record" data-set="daw" data-index="' + i + '">Read the record' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
+        '</div></div></article>';
     }).join('');
 
-    var ribbonItems = items.map(function (item) {
-      return '<span class="daw-ribbon-item"><b>' + esc(item.date) + '</b>' + esc(item.title) + '</span>';
-    }).join('');
-    var ribbon = '<div class="daw-ribbon"><div class="daw-ribbon-track">' + ribbonItems + ribbonItems + '</div></div>';
+    var first = items.length ? items[0].date : '';
+    var last = items.length ? items[items.length - 1].date : '';
 
     return {
       html: '<div class="screen-inner daw">' +
-        '<div class="daw-hero">' +
-        imgTag(DAW.hero || FALLBACK_PHOTO, DAW.heroCaption || 'Department of Air Warfare', 'daw-hero-img') +
-        '<div class="daw-hero-veil"></div>' +
-        '<img class="daw-crest" src="assets/icons/naf.png" alt="Nigerian Air Force crest" onerror="this.style.display=\'none\'" />' +
-        '<div class="daw-hero-body">' +
-        '<span class="eyebrow"><span class="rule"></span>Air Warfare · The Department</span>' +
-        '<h2>' + esc(DAW.title || 'History of the Department of Air Warfare') + '</h2>' +
-        '<p>' + esc(DAW.intro || '') + '</p>' +
-        '</div></div>' +
-        '<div class="daw-body"><div class="daw-tiles">' + tiles + '</div>' + ribbon + '</div>' +
-        '</div>',
+        '<div class="daw-layout">' +
+        '<aside class="daw-intro">' +
+        masthead(DAW.eyebrow || 'Air Warfare · The Department', DAW.title || 'History of the Department of Air Warfare', DAW.intro) +
+        '<button class="daw-hero" data-act="lightbox-daw" data-index="0" aria-label="' + esc(DAW.heroCaption || 'Department of Air Warfare') + '">' +
+        imgTag(DAW.hero || FALLBACK_PHOTO, DAW.heroCaption || 'Department of Air Warfare') +
+        '<span class="daw-hero-cap">' + esc(DAW.heroCaption || '') + '</span></button>' +
+        '<div class="daw-foot">' +
+        '<span class="daw-count">' + items.length + ' milestones · ' + esc(first) + ' – ' + esc(last) + '</span>' +
+        '<button class="btn btn--ghost btn--sm" data-act="go" data-route="#/college">The College' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
+        '</div></aside>' +
+        '<div class="daw-timeline" id="daw-timeline"><div class="daw-spine"></div>' + milestones + '</div>' +
+        '</div></div>',
       after: function () {}
     };
   }
@@ -1247,16 +1272,6 @@
      OVERLAY — photo viewer
      ============================================================ */
 
-  function eraPhotos(eraIndex) {
-    var out = [];
-    eraEvents(eraIndex).forEach(function (ev) {
-      (ev.photos || []).forEach(function (src) {
-        out.push({ src: src, caption: ev.caption || ev.title, date: ev.date || ev.year });
-      });
-    });
-    return out.length ? out : [{ src: FALLBACK_PHOTO, caption: 'Archive photograph', date: '' }];
-  }
-
   function openLightbox(list, index, collection) {
     if (!list || !list.length) return;
     state.lightbox = { list: list, index: Math.max(0, Math.min(list.length - 1, index || 0)), collection: collection || '' };
@@ -1382,7 +1397,6 @@
       if (state.idleLeft <= 0) {
         clearInterval(state.idleCountTimer);
         hideIdle();
-        state.stack.length = 0;
         navigate('#/welcome', { replace: true });
       }
     }, 1000);
@@ -1468,13 +1482,7 @@
       case 'go':
         navigate(target.dataset.route || '#/history');
         break;
-      case 'home':
-        navigate('#/welcome');
-        break;
-      case 'back':
-        goBack();
-        break;
-      case 'close-app':
+      case 'contents':
         closeTopOverlay();
         navigate('#/welcome');
         break;
@@ -1484,16 +1492,6 @@
         break;
       case 'chapter':
         activateChapter(+target.dataset.index);
-        break;
-      case 'prev-section':
-      case 'next-section':
-        stepSection(act === 'next-section' ? 1 : -1);
-        break;
-      case 'moment':
-        navigate(hashFor('naf', { era: target.dataset.era, year: target.dataset.year }));
-        break;
-      case 'lightbox-era':
-        openLightbox(eraPhotos(+target.dataset.era), 0, 'Era ' + ROMAN[+target.dataset.era] + ' · ' + (DECADES[+target.dataset.era] || {}).title);
         break;
       case 'lightbox-close':
         closeLightbox();
@@ -1507,6 +1505,9 @@
       case 'lightbox-jump':
         state.lightbox.index = +target.dataset.index;
         paintLightbox();
+        break;
+      case 'lightbox-daw':
+        openLightbox(dawPhotos(), +target.dataset.index, 'Department of Air Warfare');
         break;
       case 'era-select':
         selectEra(+target.dataset.era);
@@ -1561,9 +1562,6 @@
       case 'chief-scroll':
         stepChiefRail(+target.dataset.delta || 1);
         break;
-      case 'daw-flip':
-        target.classList.toggle('is-flip');
-        break;
       case 'film':
         openFilm(target.dataset.id);
         break;
@@ -1601,17 +1599,12 @@
     return list[(idx + 1) % list.length].id;
   }
 
-  function stepSection(delta) {
-    var idx = SECTIONS.map(function (s) { return s.key; }).indexOf(state.current);
-    if (idx < 0) idx = delta > 0 ? -1 : 0;
-    var next = SECTIONS[(idx + delta + SECTIONS.length) % SECTIONS.length];
-    navigate(next.route);
-  }
-
   function onKeyDown(ev) {
     if (ev.key === 'Escape') {
       if (closeTopOverlay()) { ev.preventDefault(); return; }
-      if (document.body.dataset.section !== 'history') navigate('#/history');
+      if (document.body.dataset.section !== 'welcome') {
+        navigate(document.body.dataset.section === 'history' ? '#/welcome' : '#/history');
+      }
       return;
     }
     var section = state.current;
@@ -1632,8 +1625,6 @@
     dom.stage = byId('stage');
     dom.screen = byId('screen');
     dom.topbar = byId('topbar');
-    dom.dock = byId('dock');
-    dom.dockItems = byId('dock-items');
     dom.lightbox = byId('lightbox');
     dom.record = byId('record');
     dom.player = byId('player');

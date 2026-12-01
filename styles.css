@@ -49,7 +49,6 @@
   --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
 
   --topbar-h: 92px;
-  --dock-h: 108px;
   --page-x: 64px;
 }
 
@@ -163,27 +162,6 @@ svg { flex: none; }
 .topbar-title { font-size: 19px; font-weight: 600; color: var(--navy); white-space: nowrap; }
 .topbar-actions { display: flex; align-items: center; gap: 12px; }
 
-/* ---------------- dock ---------------- */
-.dock { position: relative; z-index: 30; flex: none; height: var(--dock-h); display: flex; align-items: stretch; background: var(--gradient-navy); color: var(--on-dark); }
-.dock-items { display: flex; flex: 1; min-width: 0; align-items: stretch; }
-.dock-end { display: flex; align-items: center; gap: 12px; flex: none; width: 196px; padding: 0 22px; color: var(--on-dark); transition: background-color 220ms var(--ease); }
-.dock-end:active { background: color-mix(in oklab, var(--on-dark) 10%, transparent); }
-.dock-end svg { width: 30px; height: 30px; fill: none; stroke: var(--brass-soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dock-end--prev { border-right: 1px solid color-mix(in oklab, var(--on-dark) 10%, transparent); }
-.dock-end--next { border-left: 1px solid color-mix(in oklab, var(--on-dark) 10%, transparent); justify-content: flex-end; text-align: right; }
-.dock-end-text { display: flex; flex-direction: column; gap: 1px; }
-.dock-end-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-dark-muted); }
-.dock-end-label { font-size: 17px; font-weight: 600; white-space: nowrap; }
-.dock-item { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--on-dark-muted); transition: color 220ms var(--ease), background-color 220ms var(--ease); }
-.dock-item:active { background: color-mix(in oklab, var(--on-dark) 6%, transparent); }
-.dock-item.is-on { color: var(--on-dark); }
-.dock-n { font-family: var(--font-display); font-size: 19px; font-variant-numeric: tabular-nums; }
-.dock-item.is-on .dock-n { color: var(--brass-soft); }
-.dock-label { font-size: 17px; font-weight: 500; white-space: nowrap; }
-.dock-item.is-on .dock-label { font-weight: 700; }
-.dock-item::before { content: ''; position: absolute; inset: 0 14px auto 14px; height: 5px; border-radius: 0 0 999px 999px; background: transparent; transition: background-color 260ms var(--ease); }
-.dock-item.is-on::before { background: var(--brass); }
-
 /* ---------------- photographs ---------------- */
 .print-frame { background: var(--card); padding: 10px; box-shadow: var(--shadow-print); }
 .photo { position: relative; display: block; overflow: hidden; background: var(--muted); }
@@ -268,25 +246,21 @@ svg { flex: none; }
 .chapter-face--front { background: var(--paper); display: flex; flex-direction: column; border: 1px solid color-mix(in oklab, var(--sand) 70%, transparent); box-shadow: var(--shadow-print); }
 .chapter-face--back { transform: rotateY(180deg); background: var(--gradient-navy); color: var(--on-dark); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 74px 20px 16px; text-align: center; box-shadow: inset 1px 0 0 color-mix(in oklab, var(--on-dark) 14%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--on-dark) 7%, transparent); }
 .chapter-card.is-right .chapter-face--back { padding: 24px 16px 20px 74px; box-shadow: inset -1px 0 0 color-mix(in oklab, var(--on-dark) 14%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--on-dark) 7%, transparent); }
-.chapter-photo { position: relative; flex: none; height: 46%; overflow: hidden; background: var(--muted); }
+.chapter-photo { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--muted); }
 .chapter-photo img { width: 100%; height: 100%; object-fit: cover; }
+.chapter-photo--portrait img { object-position: 50% 16%; }
 .chapter-photo::after { content: ''; position: absolute; inset: 0; background: var(--gradient-photo-fade); opacity: 0.5; pointer-events: none; }
-.chapter-info { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px 26px 22px; overflow: hidden; }
+.chapter-info { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 20px 26px 22px; overflow: hidden; }
 .chapter-range { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--olive); flex: none; }
 .chapter-range::after { content: ''; flex: 1; height: 1px; background: color-mix(in oklab, var(--sand) 90%, transparent); }
 .chapter-title { font-family: var(--font-display); font-size: 33px; line-height: 1.06; font-weight: 600; color: var(--navy); letter-spacing: -0.015em; flex: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .chapter-summary { font-size: 16px; line-height: 1.5; color: var(--muted-fg); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.chapter-moments { display: flex; flex-wrap: wrap; gap: 6px; overflow: hidden; max-height: 96px; }
 .chapter-go { margin-top: auto; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; height: 46px; padding: 0 18px; border-radius: 999px; background: var(--navy); color: var(--on-dark); font-size: 15px; font-weight: 700; transition: background-color 200ms var(--ease); }
 .chapter-go:active { background: var(--navy-deep); }
 .chapter-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chapter-back-num { font-family: var(--font-display); font-size: 58px; line-height: 1; font-weight: 600; color: var(--brass-soft); }
 .chapter-back-title { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-display); font-size: 21px; line-height: 1.1; font-weight: 600; color: var(--on-dark); white-space: nowrap; overflow: hidden; max-height: 100%; }
 .chapter-back-range { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--on-dark-muted); white-space: nowrap; }
-.moment-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 12px 7px 10px; border-radius: 999px; background: color-mix(in oklab, var(--muted) 70%, transparent); border: 1px solid color-mix(in oklab, var(--sand) 70%, transparent); transition: transform 180ms var(--ease), border-color 200ms var(--ease), background-color 200ms var(--ease); max-width: 340px; }
-.moment-chip:active { transform: translateY(-2px); border-color: var(--brass); background: var(--paper); }
-.moment-chip .d { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brass); flex: none; }
-.moment-chip .m { font-size: 14px; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ============================================================
    NIGERIAN AIR FORCE â€” era explorer + timeline
@@ -487,39 +461,39 @@ svg { flex: none; }
 .film-go svg { width: 15px; height: 15px; fill: currentColor; }
 
 /* ============================================================
-   AIR WARFARE â€” statement, flip tiles, ribbon
+   AIR WARFARE — the Department's chronicle
    ============================================================ */
 .daw { background: var(--ivory); }
-.daw-hero { position: relative; flex: none; height: 276px; overflow: hidden; }
-.daw-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.daw-hero-veil { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--navy-deep) 94%, transparent) 0%, color-mix(in oklab, var(--navy-deep) 72%, transparent) 52%, color-mix(in oklab, var(--navy-deep) 32%, transparent) 100%); }
-.daw-hero-body { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--page-x); max-width: 1180px; color: var(--on-dark); }
-.daw-hero-body .eyebrow { color: var(--brass-soft); }
-.daw-hero-body h2 { font-family: var(--font-display); font-size: 46px; line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; }
-.daw-hero-body p { font-size: 18px; line-height: 1.5; color: var(--on-dark-muted); max-width: 880px; }
-.daw-crest { position: absolute; right: var(--page-x); top: 50%; transform: translateY(-50%); height: 140px; width: auto; z-index: 2; filter: drop-shadow(0 20px 44px rgba(0,0,0,.5)); animation: float-slow 8s ease-in-out infinite; }
-.daw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px var(--page-x) 0; }
-.daw-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.daw-tile { position: relative; border-radius: var(--r-md); perspective: 1200px; text-align: left; }
-.daw-tile-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 620ms var(--ease); }
-.daw-tile.is-flip .daw-tile-inner { transform: rotateY(180deg); }
-.daw-face { position: absolute; inset: 0; border-radius: var(--r-md); backface-visibility: hidden; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 10px; padding: 22px 24px; }
-.daw-face--front .daw-tile-go { margin-top: auto; }
-.daw-face--back .btn { margin-top: auto; }
-.daw-face--front { background: var(--paper); border: 1px solid color-mix(in oklab, var(--sand) 72%, transparent); box-shadow: var(--shadow-plate); }
-.daw-face--back { transform: rotateY(180deg); background: var(--navy); color: var(--on-dark); box-shadow: var(--shadow-lift); }
-.daw-date { font-family: var(--font-display); font-size: 31px; line-height: 1; color: var(--brass); font-variant-numeric: tabular-nums; }
-.daw-tile-title { font-size: 21px; line-height: 1.26; font-weight: 700; color: var(--navy); }
-.daw-tile-go { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive); }
-.daw-tile-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.daw-back-date { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass-soft); }
-.daw-back-title { font-family: var(--font-display); font-size: 26px; line-height: 1.12; font-weight: 600; }
-.daw-back-text { font-size: 15px; line-height: 1.45; color: var(--on-dark-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.daw-ribbon { flex: none; height: 56px; display: flex; align-items: center; overflow: hidden; background: var(--navy); border-radius: var(--r-md) var(--r-md) 0 0; margin-top: 16px; }
-.daw-ribbon-track { display: flex; align-items: center; gap: 34px; white-space: nowrap; animation: marquee 46s linear infinite; padding-left: 34px; }
-.daw-ribbon-item { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-dark-muted); }
-.daw-ribbon-item b { color: var(--brass-soft); font-weight: 700; }
-.daw-ribbon-item::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); margin-left: 20px; }
+.daw-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 40px; padding-left: var(--page-x); }
+.daw-intro { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 40px 0 32px; }
+.daw-intro .masthead { flex: none; }
+.daw-intro .masthead h2 { font-size: 46px; }
+.daw-intro .masthead p { font-size: 18px; }
+.daw-hero { position: relative; flex: 1; min-height: 0; border-radius: var(--r-lg); overflow: hidden; background: var(--muted); box-shadow: var(--shadow-lift); }
+.daw-hero img { width: 100%; height: 100%; object-fit: cover; }
+.daw-hero-cap { position: absolute; inset: auto 0 0 0; padding: 44px 20px 14px; font-size: 15px; font-style: italic; color: var(--on-dark); background: linear-gradient(transparent, color-mix(in oklab, var(--navy-deep) 88%, transparent)); }
+.daw-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.daw-count { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--olive); }
+.daw-timeline { position: relative; min-height: 0; overflow-y: auto; padding: 40px 52px 56px 72px; scrollbar-width: none; }
+.daw-timeline::-webkit-scrollbar { width: 0; }
+.daw-spine { position: absolute; left: 29px; top: 34px; bottom: 34px; width: 2px; background: linear-gradient(color-mix(in oklab, var(--brass) 55%, transparent), var(--sand)); }
+.daw-item { position: relative; margin-bottom: 26px; }
+.daw-node { position: absolute; left: -50px; top: 9px; width: 16px; height: 16px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 5px var(--ivory), 0 0 0 7px color-mix(in oklab, var(--brass) 45%, transparent); }
+.daw-date { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--brass); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.daw-card { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; padding: 18px; border-radius: var(--r-lg); background: var(--paper); border: 1px solid color-mix(in oklab, var(--sand) 72%, transparent); box-shadow: var(--shadow-plate); }
+.daw-card:not(:has(.daw-photo)) { grid-template-columns: 1fr; }
+.daw-photo { position: relative; align-self: start; border-radius: var(--r-md); overflow: hidden; background: var(--muted); }
+.daw-photo img { width: 300px; height: 208px; object-fit: cover; }
+.daw-zoom { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in oklab, var(--navy-deep) 76%, transparent); color: var(--brass-soft); }
+.daw-zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.daw-text { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.daw-title { font-family: var(--font-display); font-size: 28px; line-height: 1.12; font-weight: 600; color: var(--navy); }
+.daw-text p { font-size: 16px; line-height: 1.5; color: var(--muted-fg); }
+.daw-caption { font-size: 14px; font-style: italic; color: var(--muted-fg); }
+.daw-thumbs { display: flex; gap: 8px; }
+.daw-thumb { width: 96px; height: 64px; border-radius: var(--r-sm); overflow: hidden; background: var(--muted); }
+.daw-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.daw-read { align-self: flex-start; margin-top: 4px; }
 
 /* ============================================================
    PHOTO VIEWER (lightbox)
