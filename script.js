@@ -9,7 +9,7 @@
     chrome         stage scaling, top bar, flight curtain
     routes         hash router with a small back stack
     views          welcome, history, nigerian air force, chiefs,
-                   college, films, air warfare
+                   college, air warfare
     overlays       photo viewer (lightbox), record viewer, film player, idle
 */
 (function () {
@@ -178,12 +178,11 @@
   var WELCOME_SECTION = { key: 'welcome', no: '01', title: 'Welcome' };
 
   var SECTIONS = [
-    { key: 'history', no: '02', title: 'Galleries', short: 'Galleries', blurb: 'The five galleries', route: '#/history' },
+    { key: 'history', no: '02', title: 'History', short: 'History', blurb: 'The four galleries', route: '#/history' },
     { key: 'naf', no: '03', title: 'Nigerian Air Force', short: 'Air Force', blurb: 'Eras and the full timeline', route: '#/naf' },
     { key: 'chiefs', no: '04', title: 'Chiefs of the Air Staff', short: 'Chiefs', blurb: 'Twenty-three commanders', route: '#/chiefs' },
     { key: 'college', no: '05', title: 'The College', short: 'College', blurb: 'Records of the College', route: '#/college' },
-    { key: 'films', no: '06', title: 'Film Archive', short: 'Film', blurb: 'Seven short films', route: '#/films' },
-    { key: 'daw', no: '07', title: 'Air Warfare', short: 'Air Warfare', blurb: 'The Department, 1977 to today', route: '#/daw' }
+    { key: 'daw', no: '06', title: 'Air Warfare', short: 'Air Warfare', blurb: 'The Department, 1977 to today', route: '#/daw' }
   ];
 
   function sectionOf(key) {
@@ -231,9 +230,9 @@
     if (!isWelcome) {
       byId('section-n').textContent = section.no;
       byId('section-title').textContent = section.title;
-      var toGalleries = section.key !== 'history';
-      byId('topbar-back').dataset.route = toGalleries ? '#/history' : '#/welcome';
-      byId('topbar-back-label').textContent = toGalleries ? 'Galleries' : 'Contents';
+      var toHistory = section.key !== 'history';
+      byId('topbar-back').dataset.route = toHistory ? '#/history' : '#/welcome';
+      byId('topbar-back-label').textContent = toHistory ? 'History' : 'Contents';
     }
     document.body.dataset.section = section.key;
   }
@@ -252,7 +251,7 @@
       '<div class="curtain-inner">' +
       '<img class="curtain-crest" src="' + crest + '" alt="" onerror="this.style.display=\'none\'" />' +
       '<div class="curtain-body">' +
-      '<span class="curtain-n">' + esc(section.key === 'welcome' ? 'Gallery 01 · Welcome' : 'Gallery ' + section.no + ' · ' + section.title) + '</span>' +
+      '<span class="curtain-n">' + esc(section.key === 'welcome' ? 'History 01 · Welcome' : 'History ' + section.no + ' · ' + section.title) + '</span>' +
       '<span class="curtain-title">' + esc(section.key === 'welcome' ? 'The History Experience' : section.title) + '</span>' +
       '</div></div></div>';
     dom.stage.appendChild(layer);
@@ -346,10 +345,6 @@
 
   function viewWelcome() {
     var intro = filmById('intro') || FILMS[0] || {};
-    var nav = SECTIONS.map(function (s, i) {
-      return (i ? '<span class="welcome-nav-dot"></span>' : '') +
-        '<button class="welcome-nav-item" data-act="go" data-route="' + s.route + '">' + esc(s.short) + '</button>';
-    }).join('');
 
     var paths =
       '<svg class="welcome-paths" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">' +
@@ -358,9 +353,7 @@
       '<path d="M 1100 1010 C 1350 900 1600 980 1990 860" stroke="var(--aviation)" stroke-opacity="0.4" />' +
       '</svg>';
 
-    var jet = '<svg class="welcome-jet" viewBox="0 0 200 80" aria-hidden="true">' +
-      '<path fill="var(--brass)" d="M4 44l52-10 30-26 12 2-14 24 44-6 26-14 10 3-12 17 26-2 6 6-6 6-26-2 12 17-10 3-26-14-44-6 14 24-12 2-30-26-52-10z" />' +
-      '</svg>';
+    var jet = '<img class="welcome-jet" src="assets/aircraft/a-29-flypast.png" alt="" aria-hidden="true" />';
 
     var html = '<div class="screen-inner welcome">' +
       '<div class="welcome-grain"></div>' +
@@ -372,8 +365,8 @@
       '<span class="welcome-corner-n">01</span><span class="welcome-corner-rule"></span>' +
       '<span class="welcome-corner-title">Welcome</span></div>' +
       '<div class="welcome-corner welcome-corner--tr">' +
-      '<button class="btn btn--paper" data-act="exit-app">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</button></div>' +
+      '<button class="btn btn--paper btn--icon" data-act="exit-app" aria-label="Close">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<div class="welcome-corner welcome-corner--bl">' +
       '<span class="welcome-corner-kicker">Jaji · Kaduna State · Nigeria</span>' +
       '<span class="welcome-corner-value">10°49′N · 007°35′E</span></div>' +
@@ -397,13 +390,6 @@
       '<span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>' +
       (intro.src ? '<button class="btn btn--glass" data-act="film" data-id="' + esc(intro.id) + '" style="color:var(--navy);border-color:color-mix(in oklab,var(--navy) 24%,transparent);background:color-mix(in oklab,var(--paper) 70%,transparent)">Watch the introduction</button>' : '') +
       '</div>' +
-      '<nav class="welcome-nav" aria-label="Go straight to a gallery">' + nav + '</nav>' +
-      '<div class="welcome-stats">' +
-      '<span class="welcome-stat"><b>' + DECADES.length + '</b>decades</span>' +
-      '<span class="welcome-stat"><b>' + CHIEFS.length + '</b>chiefs</span>' +
-      '<span class="welcome-stat"><b>' + EVENTS.length + '</b>moments</span>' +
-      '<span class="welcome-stat"><b>' + FILMS.length + '</b>films</span>' +
-      '</div>' +
       '</div></div>';
 
     return { html: html, after: function () {} };
@@ -415,131 +401,118 @@
 
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-  // The deck on this screen stands in for the contents: every gallery except History itself.
-  var DECK = SECTIONS.filter(function (s) { return s.key !== 'history'; });
-
-  // A scan of a page reads badly as a cover, so the Air Force card uses the archive's Jaguar photograph.
-  var SECTION_COVERS = { naf: 'assets/history/image69.jpeg' };
-
-  function sectionPhoto(key) {
-    var i;
-    if (SECTION_COVERS[key]) return SECTION_COVERS[key];
-    if (key === 'naf') {
-      for (i = 0; i < EVENTS.length; i++) if (EVENTS[i].year >= 1970 && EVENTS[i].year <= 1985) return photoOf(EVENTS[i]);
-      return FALLBACK_PHOTO;
-    }
-    if (key === 'chiefs') return CHIEFS.length ? portraitOf(CHIEFS[CHIEFS.length - 1]) : FALLBACK_PHOTO;
-    if (key === 'college') return COLLEGE.hero || FALLBACK_PHOTO;
-    if (key === 'films') {
-      for (i = 0; i < FILMS.length; i++) if (FILMS[i].id !== 'intro') return filmStill(FILMS[i]);
-      return FALLBACK_PHOTO;
-    }
-    return DAW.hero || FALLBACK_PHOTO;
-  }
-
-  function sectionSummary(key) {
-    if (key === 'naf') return 'Six decades, era by era, with every recorded moment on the timeline.';
-    if (key === 'chiefs') return CHIEFS.length + ' Chiefs of the Air Staff, each with a portrait and a record of their tenure.';
-    if (key === 'college') return 'The College and its Air Faculty, 1979 to today, in ' + COLLEGE.items.length + ' records.';
-    if (key === 'films') return FILMS.length + ' short films, played full screen in the kiosk player.';
-    return 'The Department of Air Warfare and its milestones, 1977 to today.';
-  }
-
   function viewHistory(params) {
     var start = parseInt(params && params.chapter, 10);
-    if (!isNaN(start)) state.chapter = Math.max(0, Math.min(DECK.length - 1, start));
-    var cards = DECK.map(function (s, i) {
-      return '<article class="chapter-card" data-act="chapter" data-index="' + i + '" role="button" tabindex="0">' +
-        '<div class="chapter-flip">' +
-        '<div class="chapter-face chapter-face--front">' +
-        '<div class="chapter-photo' + (s.key === 'chiefs' ? ' chapter-photo--portrait' : '') + '">' + imgTag(sectionPhoto(s.key), s.title) + '</div>' +
-        '<div class="chapter-info">' +
-        '<span class="chapter-range">' + s.no + ' · ' + esc(s.short) + '</span>' +
-        '<h3 class="chapter-title">' + esc(s.title) + '</h3>' +
-        '<p class="chapter-summary">' + esc(sectionSummary(s.key)) + '</p>' +
-        '<button class="chapter-go" data-act="go" data-route="' + s.route + '">' +
-        'Open ' + esc(s.short) +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
-        '</div></div>' +
-        '<div class="chapter-face chapter-face--back">' +
-        '<span class="chapter-back-num">' + ROMAN[i] + '</span>' +
-        '<span class="chapter-back-title">' + esc(s.title) + '</span>' +
-        '<span class="chapter-back-range">' + esc(s.short) + '</span>' +
-        '</div></div></article>';
+    var pastChiefs = CHIEFS.filter(function (chief) { return !!chief.to; });
+    var lastChief = pastChiefs[pastChiefs.length - 1] || CHIEFS[CHIEFS.length - 1];
+    if (!isNaN(start)) state.chapter = Math.max(0, Math.min(3, start));
+    if (state.chapter > 3) state.chapter = 0;
+
+    var timelineEvents = EVENTS.filter(function (event) { return event.photos && event.photos.length; });
+    function firstPhotoAtYear(year) {
+      for (var i = 0; i < timelineEvents.length; i++) {
+        if (timelineEvents[i].year === year) return photoOf(timelineEvents[i]);
+      }
+      return timelineEvents.length ? photoOf(timelineEvents[0]) : FALLBACK_PHOTO;
+    }
+
+    var collegeItems = COLLEGE.items || [];
+    var dawItems = DAW.items || [];
+    var sections = [
+      {
+        key: 'naf', roman: 'I', name: 'History of the Nigerian Air Force', short: 'Nigerian Air Force',
+        range: (DECADES[0] ? DECADES[0].from : 1961) + ' – ' + (DECADES[DECADES.length - 1] ? DECADES[DECADES.length - 1].to : new Date().getFullYear()),
+        cover: firstPhotoAtYear(1964),
+        photos: [firstPhotoAtYear(1975), firstPhotoAtYear(2024)],
+        summary: C.meta && C.meta.tagline || 'Six decades of Nigerian airpower.',
+        highlights: [
+          ['18 April 1964', 'The Nigerian Air Force is formally established'],
+          ['1975 – 1978', 'MiG-21 fighters and the Technical Training School'],
+          ['2024 – 2026', 'Diamond Jubilee and a new generation of aircraft']
+        ]
+      },
+      {
+        key: 'chiefs', roman: 'II', name: 'Past Chiefs of the Air Staff', short: 'Past Chiefs',
+        range: pastChiefs.length && lastChief ? yearOf(pastChiefs[0].from) + ' – ' + yearOf(lastChief.to) : '1963 – Today',
+        cover: lastChief ? portraitOf(lastChief) : FALLBACK_PHOTO,
+        photos: pastChiefs.slice(-3).reverse().map(function (chief) { return portraitOf(chief); }),
+        summary: 'The ' + pastChiefs.length + ' officers who led the service, their tenures and the defining moments of their commands.',
+        highlights: pastChiefs.slice(-3).reverse().map(function (chief) {
+          return [span(chief.from, chief.to), chief.name];
+        })
+      },
+      {
+        key: 'college', roman: 'III', name: 'History of the College', short: 'The College',
+        range: '1976 – Today', cover: COLLEGE.hero || FALLBACK_PHOTO,
+        photos: collegeItems.slice(0, 3).map(function (item) { return photoOf(item); }),
+        summary: 'From the Army Command and Staff College of 1976 to today’s tri-service Armed Forces Command and Staff College.',
+        highlights: collegeItems.slice(0, 3).map(function (item) { return [item.date, item.title]; })
+      },
+      {
+        key: 'daw', roman: 'IV', name: 'History of the Department of Air Warfare', short: 'Air Warfare',
+        range: '1978 – Today', cover: DAW.hero || FALLBACK_PHOTO,
+        photos: dawItems.slice(0, 3).map(function (item) {
+          return item.photos && item.photos[0] || DAW.hero || FALLBACK_PHOTO;
+        }),
+        summary: 'How the College prepares commanders of Nigeria and her allies to plan and use airpower.',
+        highlights: dawItems.slice(0, 3).map(function (item) { return [item.date, item.title]; })
+      }
+    ];
+
+    var panels = sections.map(function (section, i) {
+      var active = i === state.chapter;
+      var photoStrip = section.photos.slice(0, 4).map(function (photo) {
+        return '<span class="history-slider-thumb">' + imgTag(photo, section.short) + '</span>';
+      }).join('');
+      var highlights = section.highlights.map(function (highlight) {
+        return '<button class="history-slider-highlight" data-act="go" data-route="#/' + section.key + '">' +
+          '<span class="history-slider-date">' + esc(highlight[0]) + '</span>' +
+          '<span class="history-slider-title">' + esc(highlight[1]) + '</span>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>';
+      }).join('');
+      return '<section class="history-slider' + (active ? ' is-active' : '') + '" aria-label="' + esc(section.name) + '">' +
+        '<button class="history-slider-collapsed" data-act="chapter" data-index="' + i + '" aria-expanded="' + (active ? 'true' : 'false') + '">' +
+          '<span class="history-slider-cover">' + imgTag(section.cover, section.name) + '</span>' +
+          '<span class="history-slider-shade"></span>' +
+          '<span class="history-slider-roman">' + section.roman + '</span>' +
+          '<span class="history-slider-vertical">' + esc(section.name) + '</span>' +
+          '<span class="history-slider-bottom"><span>' + esc(section.range) + '</span><span class="history-slider-open">›</span></span>' +
+        '</button>' +
+        '<div class="history-slider-expanded">' +
+          '<button class="history-slider-main-photo" data-act="go" data-route="#/' + section.key + '">' +
+            imgTag(section.cover, section.name) +
+            '<span class="history-slider-main-roman">' + section.roman + '</span>' +
+            '<span class="history-slider-photo-strip">' + photoStrip + '</span>' +
+          '</button>' +
+          '<div class="history-slider-content">' +
+            '<div class="history-slider-kicker">Section ' + section.roman + ' · ' + esc(section.range) + '</div>' +
+            '<h1>' + esc(section.short) + '</h1><span class="history-slider-rule"></span>' +
+            '<p class="history-slider-summary">' + esc(section.summary) + '</p>' +
+            '<div class="history-slider-highlights-label">Highlights</div>' +
+            '<div class="history-slider-highlights">' + highlights + '</div>' +
+            '<button class="history-slider-explore" data-act="go" data-route="#/' + section.key + '">' +
+              '<span>Explore this section</span><span class="history-slider-explore-icon">›</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
     }).join('');
 
     return {
-      html: '<div class="screen-inner history">' +
-        '<header class="page-head">' +
-        masthead('The story of the service', 'The galleries',
-          'Turn a card to bring it forward, then open the gallery from its button.') +
-        '<div class="head-tools"><img class="head-crest" src="assets/icons/naf.png" alt="Nigerian Air Force crest" onerror="this.style.display=\'none\'" /></div>' +
-        '</header>' +
-        '<div class="chapter-deck" id="chapter-deck">' + cards + '</div>' +
-        '</div>',
-      after: function () {
-        if (state.chapter >= DECK.length) state.chapter = 0;
-        layoutDeck();
-      }
+      html: '<div class="screen-inner history"><div class="history-sliders">' + panels + '</div></div>',
+      after: function () {}
     };
   }
 
-  function layoutDeck() {
-    var deck = byId('chapter-deck');
-    if (!deck) return;
-    var cards = qsa('.chapter-card', deck);
-    if (!cards.length) return;
-
-    var W = deck.clientWidth;
-    var n = cards.length;
-    var active = Math.max(0, Math.min(n - 1, state.chapter || 0));
-    var gap = 34;
-    var backW = Math.round(Math.min(196, Math.max(148, (W * 0.62) / n)));
-    var overlap = Math.round(backW * 0.4);
-    var leftCount = active;
-    var rightCount = n - 1 - active;
-    var leftTotal = leftCount ? leftCount * backW - (leftCount - 1) * overlap : 0;
-    var rightTotal = rightCount ? rightCount * backW - (rightCount - 1) * overlap : 0;
-    var gaps = (leftCount ? gap : 0) + (rightCount ? gap : 0);
-    var activeW = Math.max(540, Math.min(780, W - 40 - leftTotal - rightTotal - gaps));
-    var total = leftTotal + rightTotal + activeW + gaps;
-    var startX = Math.max(0, (W - total) / 2);
-    var activeX = startX + (leftCount ? leftTotal + gap : 0);
-
-    var activeCard = cards[active];
-    activeCard.style.left = Math.round(activeX) + 'px';
-    activeCard.style.width = Math.round(activeW) + 'px';
-
-    for (var j = active - 1, k = 0; j >= 0; j--, k++) {
-      var card = cards[j];
-      var left = activeX - gap - backW - k * (backW - overlap);
-      card.style.left = Math.round(left) + 'px';
-      card.style.width = backW + 'px';
-      card.classList.add('is-left');
-      card.classList.remove('is-right');
-      card.style.zIndex = 30 - k;
-    }
-
-    for (var i = active + 1, r = 0; i < n; i++, r++) {
-      var rcard = cards[i];
-      rcard.style.left = Math.round(activeX + activeW + gap + r * (backW - overlap)) + 'px';
-      rcard.style.width = backW + 'px';
-      rcard.classList.add('is-right');
-      rcard.classList.remove('is-left');
-      rcard.style.zIndex = 30 - r;
-    }
-
-    activeCard.classList.remove('is-left', 'is-right');
-    activeCard.style.zIndex = 40;
-    cards.forEach(function (card, i) {
-      card.classList.toggle('is-on', i === active);
-    });
-  }
-
   function activateChapter(index) {
-    if (index === state.chapter) return;
+    if (index === state.chapter || index < 0 || index > 3) return;
     state.chapter = index;
-    layoutDeck();
+    qsa('.history-slider').forEach(function (panel, i) {
+      var active = i === index;
+      panel.classList.toggle('is-active', active);
+      var button = qs('.history-slider-collapsed', panel);
+      if (button) button.setAttribute('aria-expanded', active ? 'true' : 'false');
+    });
   }
 
   /* ============================================================
@@ -998,7 +971,7 @@
   }
 
   /* ============================================================
-     VIEW — film archive
+     films — the playlists behind the player
      ============================================================ */
 
   function filmList() {
@@ -1006,44 +979,6 @@
     return list.length ? list : FILMS.slice();
   }
 
-  function viewFilms() {
-    var list = filmList();
-    var feature = list[0] || {};
-    var rows = list.map(function (f, i) {
-      return '<button class="film-row' + (i === 0 ? ' is-on' : '') + '" data-act="film" data-id="' + esc(f.id) + '">' +
-        '<span class="film-idx">' + pad2(i + 1) + '</span>' +
-        '<span class="film-thumb">' + imgTag(filmStill(f), f.title) + '</span>' +
-        '<span class="film-titles"><b>' + esc(f.title) + '</b><span>' + esc(f.subtitle || '') + '</span></span>' +
-        '<span class="film-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg></span>' +
-        '</button>';
-    }).join('');
-
-    return {
-      html: '<div class="screen-inner films">' +
-        '<header class="page-head">' +
-        masthead('Moving pictures', 'Film Archive',
-          'Seven short films from the service and the College: the founding years, the civil war, the Hercules fleet and sixty years of the Nigerian Air Force.') +
-        '<div class="head-tools"><img class="head-crest" src="assets/icons/naf.png" alt="Nigerian Air Force crest" onerror="this.style.display=\'none\'" /></div>' +
-        '</header>' +
-        '<div class="theatre">' +
-        '<div class="theatre-hero">' +
-        imgTag(filmStill(feature), feature.title, 'hero-still') +
-        '<img class="theatre-crest" src="assets/icons/naf.png" alt="" onerror="this.style.display=\'none\'" />' +
-        '<button class="theatre-play" data-act="film" data-id="' + esc(feature.id) + '" aria-label="Play ' + esc(feature.title) + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg></button>' +
-        '<div class="theatre-hero-body">' +
-        '<span class="eyebrow">Now showing</span>' +
-        '<h3>' + esc(feature.title) + '</h3>' +
-        '<p>' + esc(feature.description || '') + '</p>' +
-        '<div class="theatre-hero-actions">' +
-        '<button class="btn btn--brass" data-act="film" data-id="' + esc(feature.id) + '">Play the film</button>' +
-        '<span class="muted" style="color:var(--on-dark-muted);font-size:15px">' + esc(feature.subtitle || '') + '</span>' +
-        '</div></div></div>' +
-        '<div class="theatre-list" id="theatre-list">' + rows + '</div>' +
-        '</div></div>',
-      after: function () {}
-    };
-  }
 
   /* ============================================================
      VIEW — air warfare
@@ -1428,7 +1363,6 @@
     naf: viewNaf,
     chiefs: viewChiefs,
     college: viewCollage,
-    films: viewFilms,
     daw: viewDaw
   };
 

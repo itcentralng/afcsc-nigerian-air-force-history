@@ -18,30 +18,33 @@ untouched by this rework.
 
 ## The exhibition
 
-A welcome screen behind six galleries, and a galleries screen that indexes them.
+A welcome screen behind four galleries, and a history screen that indexes them.
 The welcome screen keeps its entrance — crest, title, tagline, the Enter
-Experience button, a link to every gallery and the counts — and **Galleries** is
-the contents: a deck of cards, one for each of the five galleries.
+Experience button and a photographic A-29 Super Tucano flying across the
+sky — and **History** is the contents: four panels, one for each gallery,
+that slide open like a filing cabinet.
 
-| # | Gallery | Route | What it holds |
+| # | Section | Route | What it holds |
 | --- | --- | --- | --- |
-| 01 | Welcome | `#/welcome` | The exhibition entrance: crest, title, tagline, a link to every gallery and the counts |
-| 02 | Galleries | `#/history` | The contents deck: a turning card for each of the five galleries, numbered 03 to 07 |
+| 01 | Welcome | `#/welcome` | The exhibition entrance: crest, title, tagline, the Enter Experience button and the flypast |
+| 02 | History | `#/history` | The contents: an opening panel for each of the four galleries, numbered 03 to 06 |
 | 03 | Nigerian Air Force | `#/naf` | The era explorer and the full 1961–2026 timeline |
 | 04 | Chiefs of the Air Staff | `#/chiefs` | All 23 commanders and chiefs, 1963 to today, in one swipeable row |
 | 05 | The College | `#/college` | The 17 records from the history of the College on a light table |
-| 06 | Film Archive | `#/films` | The seven films in a theatre with a player |
-| 07 | Air Warfare | `#/daw` | The Department's history as a chronicle: intro and hero on the left, milestones down a spine on the right |
+| 06 | Air Warfare | `#/daw` | The Department's history as a chronicle: intro and hero on the left, milestones down a spine on the right |
 
-### Galleries — the deck of five cards
+### History — the four panels
 
-The five galleries are dealt as a deck. The open card shows that gallery: the
-photograph, the number, the title, a summary and an **Open …** button. The
-others are folded away showing their backs, the Roman numeral and the gallery
-name. Cards before the open one stack to its left and the rest to its right.
-Touch a folded card and it turns face up while the open one turns over and
-folds into the stack (`#/history?chapter=3` opens the deck at a given card).
-Touch the card's button to open that gallery.
+The four galleries stand side by side as panels. The open panel shows that
+gallery: the photograph with its thumbnails and its Roman numeral on the left,
+the title, the summary and three **Highlights** on the right, and an **Explore
+this section** button. The others stand folded, showing their cover photograph,
+the Roman numeral and the title running up the side.
+
+Touch a folded panel and it slides open while the open one folds away
+(`#/history?chapter=2` opens at a given panel). The highlights and the Explore
+button open the gallery itself.
+
 
 ### Nigerian Air Force — eras and timeline
 
@@ -66,19 +69,19 @@ which carries a counter, a caption and a thumbnail strip.
 
 ## Screens and controls
 
-- **Welcome page** — the first screen: the crest, the title and tagline, the
-  Enter Experience button, a link to each gallery and the counts. Touch Enter
-  Experience to open the galleries deck.
-- **Top bar** — both crests (AFCSC and the Nigerian Air Force) and the gallery
-  name; the section number and title in the centre; **Galleries** (on a gallery,
-  returns to the deck) or, on the deck itself, **Contents** (returns to the
-  welcome page); and **Close** (closes the kiosk window). The crests go back to
-  the welcome page. The top bar is hidden on the welcome page, which carries its
-  own Close button.
-- **Flight curtain** — every change of gallery is covered by a brass panel
-  chased by a navy one carrying a jet and the gallery title.
+- **Welcome page** — the first screen: the crest, the title and tagline, and the
+  Enter Experience button, with an A-29 Super Tucano crossing the sky behind
+  them. Touch Enter Experience to open the history screen.
+- **Top bar** — both crests (AFCSC and the Nigerian Air Force) and the kiosk
+  name; the section number and title in the centre; **History** (on a gallery,
+  returns to the history screen) or, on the history screen itself, **Contents**
+  (returns to the welcome page); and the close icon (closes the kiosk window).
+  The crests go back to the welcome page. The top bar is hidden on the welcome
+  page, which carries its own close icon.
+- **Flight curtain** — every change of section is covered by a brass panel
+  chased by a navy one carrying a jet and the section title.
 - **Keyboard** — `Esc` closes an overlay, or steps back one level: from a gallery
-  to the galleries deck, and from the deck to the welcome page; `←`/`→` step
+  to the history screen, and from there to the welcome page; `←`/`→` step
   through the timeline and the photo viewer.
 - **Idle** — after 120 seconds without a touch a "Are you still exploring?"
   prompt counts down 10 seconds, then the kiosk returns to the welcome page.
@@ -115,8 +118,9 @@ For development, open `index.html` in any modern browser.
 
 The photos and films live under `assets/history`, `assets/photos`,
 `assets/college`, `assets/portraits` and `assets/video`, at the exact paths
-named in `data/content.js`. Anything missing disappears quietly (and a film
-shows "Coming soon"), so the kiosk never breaks.
+named in `data/content.js`. The welcome screen's flypast aircraft is
+`assets/aircraft/a-29-flypast.png`. Anything missing disappears quietly (and a
+film shows "Coming soon"), so the kiosk never breaks.
 
 To fetch them from the original site:
 
