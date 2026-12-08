@@ -32,6 +32,53 @@
      helpers
      ============================================================ */
 
+  /* Title case for headings and titles. content.js is written in sentence
+     case; every title shown on screen goes through this so headings read the
+     same everywhere, including titles added to content.js later.
+     Rule (Chicago style): capitalise each word, and both parts of a
+     hyphenated word; keep articles, short conjunctions and short
+     prepositions in lower case unless they open or close the title or follow
+     a colon or dash. Words that already contain capitals (MiG-21, NAF, J.O.)
+     are never changed. */
+  var MINOR_WORDS = /^(a|an|the|and|but|or|nor|for|so|yet|as|at|by|in|of|on|per|to|via|vs|from|with|into|onto|upon)$/;
+
+  function titleCase(text) {
+    if (!text) return text;
+    var parts = String(text).split(/(\s+)/);
+    var words = [];
+    parts.forEach(function (w, i) { if (/\S/.test(w)) words.push(i); });
+    words.forEach(function (i, n) {
+      var prev = n > 0 ? parts[words[n - 1]] : '';
+      var forced = n === 0 || n === words.length - 1 || /[:–—]$/.test(prev) || /^[(“"‘]/.test(parts[i]);
+      parts[i] = parts[i].split('-').map(function (piece, k) {
+        var m = piece.match(/^([^A-Za-z0-9]*)([A-Za-z][\s\S]*)$/);
+        if (!m) return piece;
+        var core = m[2];
+        if (core !== core.toLowerCase()) return piece;
+        var bare = core.replace(/[^A-Za-z']+$/, '');
+        if (MINOR_WORDS.test(bare) && !(forced && k === 0)) return piece;
+        return m[1] + core.charAt(0).toUpperCase() + core.slice(1);
+      }).join('-');
+    });
+    return parts.join('');
+  }
+
+  function titleCaseContent(content) {
+    (content.decades || []).forEach(function (d) { d.title = titleCase(d.title); });
+    (content.events || []).forEach(function (e) { e.title = titleCase(e.title); });
+    (content.films || []).forEach(function (f) { f.title = titleCase(f.title); f.subtitle = titleCase(f.subtitle); });
+    (content.chiefs || []).forEach(function (c) { c.rank = titleCase(c.rank); });
+    var chronicles = content.chronicles || {};
+    Object.keys(chronicles).forEach(function (key) {
+      var ch = chronicles[key];
+      ch.title = titleCase(ch.title);
+      ch.eyebrow = titleCase(ch.eyebrow);
+      ch.heroCaption = titleCase(ch.heroCaption);
+      (ch.items || []).forEach(function (item) { item.title = titleCase(item.title); });
+    });
+  }
+  titleCaseContent(C);
+
   var MOJIBAKE = [
     ['â€“', '–'], ['â€”', '—'], ['â€™', '’'], ['â€˜', '‘'], ['â€œ', '“'], ['â€\u009d', '”'],
     ['Â·', '·'], ['Â ', ' '], ['Ã©', 'é'], ['Ã¡', 'á'], ['Ã³', 'ó'], ['â€¦', '…'], ['Â', '']
@@ -178,11 +225,11 @@
   var WELCOME_SECTION = { key: 'welcome', no: '01', title: 'Welcome' };
 
   var SECTIONS = [
-    { key: 'history', no: '02', title: 'History', short: 'History', blurb: 'The four galleries', route: '#/history' },
-    { key: 'naf', no: '03', title: 'Nigerian Air Force', short: 'Air Force', blurb: 'Eras and the full timeline', route: '#/naf' },
-    { key: 'chiefs', no: '04', title: 'Chiefs of the Air Staff', short: 'Chiefs', blurb: 'Twenty-three commanders', route: '#/chiefs' },
+    { key: 'history', no: '02', title: 'History', short: 'History', blurb: 'The Four Galleries', route: '#/history' },
+    { key: 'naf', no: '03', title: 'Nigerian Air Force', short: 'Air Force', blurb: 'Eras and the Full Timeline', route: '#/naf' },
+    { key: 'chiefs', no: '04', title: 'Chiefs of the Air Staff', short: 'Chiefs', blurb: 'Twenty-Three Commanders', route: '#/chiefs' },
     { key: 'college', no: '05', title: 'The College', short: 'College', blurb: 'Records of the College', route: '#/college' },
-    { key: 'daw', no: '06', title: 'Air Warfare', short: 'Air Warfare', blurb: 'The Department, 1977 to today', route: '#/daw' }
+    { key: 'daw', no: '06', title: 'Air Warfare', short: 'Air Warfare', blurb: 'The Department, 1977 to Today', route: '#/daw' }
   ];
 
   function sectionOf(key) {
@@ -370,7 +417,7 @@
       '<span class="welcome-corner-kicker">Jaji · Kaduna State · Nigeria</span>' +
       '<span class="welcome-corner-value">10°49′N · 007°35′E</span></div>' +
       '<div class="welcome-corner welcome-corner--br">' +
-      '<span class="welcome-corner-kicker">Air Faculty established</span>' +
+      '<span class="welcome-corner-kicker">Air Faculty Established</span>' +
       '<span class="welcome-corner-value">26 February 1979</span></div>' +
       '<div class="welcome-body">' +
       '<div class="welcome-crest-wrap">' +
@@ -424,9 +471,9 @@
         photos: [firstPhotoAtYear(1975), firstPhotoAtYear(2024)],
         summary: C.meta && C.meta.tagline || 'Six decades of Nigerian airpower.',
         highlights: [
-          ['18 April 1964', 'The Nigerian Air Force is formally established'],
-          ['1975 – 1978', 'MiG-21 fighters and the Technical Training School'],
-          ['2024 – 2026', 'Diamond Jubilee and a new generation of aircraft']
+          ['18 April 1964', 'The Nigerian Air Force Is Formally Established'],
+          ['1975 – 1978', 'MiG-21 Fighters and the Technical Training School'],
+          ['2024 – 2026', 'Diamond Jubilee and a New Generation of Aircraft']
         ]
       },
       {
@@ -489,7 +536,7 @@
             '<div class="history-slider-highlights-label">Highlights</div>' +
             '<div class="history-slider-highlights">' + highlights + '</div>' +
             '<button class="history-slider-explore" data-act="go" data-route="#/' + section.key + '">' +
-              '<span>Explore this section</span><span class="history-slider-explore-icon">›</span>' +
+              '<span>Explore This Section</span><span class="history-slider-explore-icon">›</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -541,7 +588,7 @@
 
     var html = '<div class="screen-inner naf">' +
       '<header class="page-head naf-head">' +
-      masthead('Nigerian Air Force · 1964 to today', 'Nigerian Air Force',
+      masthead('Nigerian Air Force · 1964 to Today', 'Nigerian Air Force',
         'Six decades, opened like a folder. Choose an era to read its brief, or open the full timeline and move through the years.') +
       '<div class="head-tools">' +
       '<div class="naf-toggle">' +
@@ -596,7 +643,7 @@
         '<span class="era-fact"><b>' + (evs.length ? evs[0].year : d.from) + '</b><span>First record</span></span>' +
         '</div>' +
         '<div class="era-open-actions">' +
-        '<button class="btn btn--brass" data-act="era-more" data-era="' + i + '" data-year="' + first + '">More info' +
+        '<button class="btn btn--brass" data-act="era-more" data-era="' + i + '" data-year="' + first + '">More Info' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
         '</div></div></div>';
     }).join('');
@@ -692,7 +739,7 @@
       '<div class="naf-actions">' +
       '<button class="round-btn" data-act="naf-prev" aria-label="Previous moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>' +
       '<button class="round-btn round-btn--navy" data-act="naf-next" aria-label="Next moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' +
-      '<button class="btn btn--ghost btn--sm" data-act="naf-mode" data-mode="eras">Back to the eras</button>' +
+      '<button class="btn btn--ghost btn--sm" data-act="naf-mode" data-mode="eras">Back to the Eras</button>' +
       '</div>' +
       '<div class="naf-meta"><span class="muted">Next: ' + esc(next.title) + '</span></div>' +
       '</div></div>' +
@@ -747,12 +794,12 @@
     return {
       html: '<div class="screen-inner chiefs">' +
         '<header class="page-head">' +
-        masthead('Command · 1963 to today', 'The officers who led the service',
+        masthead('Command · 1963 to Today', 'The Officers Who Led the Service',
           'Two German commanders, then the Nigerian officers who have led the service since 1966. The bar draws every tenure to scale; the portraits run in order of appointment.') +
         '<div class="head-tools">' +
         (lineage ? '<button class="chief-film" data-act="film" data-id="' + esc(lineage.id) + '">' +
           '<span class="chief-film-still">' + imgTag(filmStill(lineage), lineage.title) + '</span>' +
-          '<span class="chief-film-body"><span class="chief-film-kicker">1963 – today</span>' +
+          '<span class="chief-film-body"><span class="chief-film-kicker">1963 – Today</span>' +
           '<span class="chief-film-title">' + esc(lineage.title) + '</span></span>' +
           '<span class="chief-film-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg></span>' +
           '</button>' : '') +
@@ -1031,7 +1078,7 @@
         paras +
         (item.caption ? '<div class="daw-caption">' + esc(item.caption) + '</div>' : '') +
         thumbs +
-        '<button class="btn btn--ghost btn--sm daw-read" data-act="record" data-set="daw" data-index="' + i + '">Read the record' +
+        '<button class="btn btn--ghost btn--sm daw-read" data-act="record" data-set="daw" data-index="' + i + '">Read the Record' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>' +
         '</div></div></article>';
     }).join('');
@@ -1093,7 +1140,7 @@
       photos.forEach(function (src, photoIndex) {
         sets.college.push({
           img: src,
-          fig: 'College record · ' + fix(item.date || ''),
+          fig: 'College Record · ' + fix(item.date || ''),
           eyebrow: COLLEGE.eyebrow || 'Armed Forces Command and Staff College, Nigeria',
           name: item.title,
           role: item.date || '',
@@ -1126,10 +1173,10 @@
       return {
         img: filmStill(f),
         fig: 'Film · ' + fix(f.subtitle || ''),
-        eyebrow: 'Film archive',
+        eyebrow: 'Film Archive',
         name: f.title,
         role: f.subtitle || '',
-        facts: [['Runtime', 'Short film'], ['Collection', 'SK Aneke Hall of Fame']],
+        facts: [['Runtime', 'Short Film'], ['Collection', 'SK Aneke Hall of Fame']],
         copy: [fix(f.description || '')],
         subhead: '',
         list: [],

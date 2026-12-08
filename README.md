@@ -148,6 +148,18 @@ this file, so adding an event, a Chief or a College record needs no code
 change. Adding an event to a decade also adds it to that era's timeline and
 year cards.
 
+**Title case.** Every heading and title on screen is shown in title case.
+Titles in `content.js` can be typed in ordinary sentence case: when the
+kiosk starts, `titleCase()` in `script.js` converts era, event, College and
+Air Warfare entry, film and rank titles. It follows the Chicago style
+(capitalise each word; keep *a, an, the, and, but, or, for, as, at, by, in,
+of, on, to, from, with, into* and similar short words lower case unless they
+come first, last or after a colon) and never changes a word that already has
+capitals, so acronyms and names such as *MiG-21*, *NAF* and *J.O. Bajowa*
+stay exactly as typed. Headings written into the code itself (section
+headings, buttons) are typed in title case directly. Body text, captions and
+dates are left as written.
+
 `docs/naf-history-llm-context.txt` is the same history as a clean reference
 document for use as LLM context (facts and narrative only: no photos,
 captions, films or kiosk wording). Regenerate it after editing with
