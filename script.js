@@ -19,14 +19,14 @@
   var DECADES = C.decades || [];
   var EVENTS = (C.events || []).slice();
   var CHIEFS = C.chiefs || [];
+  var PAST_CHIEFS = CHIEFS.filter(function (chief) { return !chief.serving && !!chief.to; });
   var FILMS = C.films || [];
   var COLLEGE = (C.chronicles && C.chronicles.college) || { items: [] };
   var DAW = (C.chronicles && C.chronicles.daw) || { items: [] };
 
   var FALLBACK_PHOTO = COLLEGE.hero || (DAW.hero || 'assets/icons/afcsc.png');
   var CURTAIN_MS = 720;
-  var IDLE_MS = 120000;
-  var IDLE_COUNT = 10;
+  var IDLE_MS = 300000;
 
   /* ============================================================
      helpers
@@ -203,11 +203,10 @@
     suppressClick: false,
     skipCurtain: false,
     films: { index: 0 },
-    record: { set: null, index: 0 },
+    record: { set: null, index: 0, photoIndex: 0, returnFilm: null },
+    filmResumeTime: 0,
     lightbox: { list: [], index: 0, collection: '' },
     idleTimer: null,
-    idleCountTimer: null,
-    idleLeft: IDLE_COUNT,
     transitioning: false,
     drag: null
   };
@@ -232,7 +231,7 @@
       byId('section-title').textContent = section.title;
       var toHistory = section.key !== 'history';
       byId('topbar-back').dataset.route = toHistory ? '#/history' : '#/welcome';
-      byId('topbar-back-label').textContent = toHistory ? 'History' : 'Contents';
+      byId('topbar-back-label').textContent = 'Back';
     }
     document.body.dataset.section = section.key;
   }
@@ -383,12 +382,11 @@
       '</div>' +
       '<p class="welcome-host">Armed Forces Command and Staff College, Jaji</p>' +
       '<div class="welcome-dept"><i></i>Department of Air Warfare<i></i></div>' +
-      '<h1 class="welcome-title"><em>The</em> Hall of Fame</h1>' +
+      '<h1 class="welcome-title"><em>SK Aneke</em> Hall of Fame</h1>' +
       '<p class="welcome-lede">' + esc((C.meta && C.meta.tagline) || 'Six decades of Nigerian airpower.') + '</p>' +
       '<div class="welcome-actions">' +
-      '<button class="welcome-enter" data-act="go" data-route="#/history">Enter Experience' +
+      '<button class="welcome-enter" data-act="go" data-route="#/history">Touch to Explore' +
       '<span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>' +
-      (intro.src ? '<button class="btn btn--glass" data-act="film" data-id="' + esc(intro.id) + '" style="color:var(--navy);border-color:color-mix(in oklab,var(--navy) 24%,transparent);background:color-mix(in oklab,var(--paper) 70%,transparent)">Watch the introduction</button>' : '') +
       '</div>' +
       '</div></div>';
 
@@ -420,7 +418,7 @@
     var dawItems = DAW.items || [];
     var sections = [
       {
-        key: 'naf', roman: 'I', name: 'History of the Nigerian Air Force', short: 'Nigerian Air Force',
+        key: 'naf', roman: 'I', name: 'Nigerian Air Force', short: 'Nigerian Air Force',
         range: (DECADES[0] ? DECADES[0].from : 1961) + ' – ' + (DECADES[DECADES.length - 1] ? DECADES[DECADES.length - 1].to : new Date().getFullYear()),
         cover: firstPhotoAtYear(1964),
         photos: [firstPhotoAtYear(1975), firstPhotoAtYear(2024)],
@@ -442,14 +440,14 @@
         })
       },
       {
-        key: 'college', roman: 'III', name: 'History of the College', short: 'The College',
+        key: 'college', roman: 'III', name: 'The College', short: 'The College',
         range: '1976 – Today', cover: COLLEGE.hero || FALLBACK_PHOTO,
         photos: collegeItems.slice(0, 3).map(function (item) { return photoOf(item); }),
         summary: 'From the Army Command and Staff College of 1976 to today’s tri-service Armed Forces Command and Staff College.',
         highlights: collegeItems.slice(0, 3).map(function (item) { return [item.date, item.title]; })
       },
       {
-        key: 'daw', roman: 'IV', name: 'History of the Department of Air Warfare', short: 'Air Warfare',
+        key: 'daw', roman: 'IV', name: 'Department of Air Warfare', short: 'Air Warfare',
         range: '1978 – Today', cover: DAW.hero || FALLBACK_PHOTO,
         photos: dawItems.slice(0, 3).map(function (item) {
           return item.photos && item.photos[0] || DAW.hero || FALLBACK_PHOTO;
@@ -705,7 +703,7 @@
 
     function pct(date) { return ((date - spanYears.min) / totalMs) * 100; }
 
-    var segments = CHIEFS.map(function (c, i) {
+    var segments = PAST_CHIEFS.map(function (c, i) {
       var from = parseISO(c.from) || spanYears.min;
       var to = c.to ? (parseISO(c.to) || spanYears.max) : spanYears.max;
       var left = Math.max(0, Math.min(100, pct(from)));
@@ -724,7 +722,7 @@
       }
     }
 
-    var cards = CHIEFS.map(function (c, i) {
+    var cards = PAST_CHIEFS.map(function (c, i) {
       return '<button class="chief-card" data-act="record" data-set="chiefs" data-index="' + i + '">' +
         '<span class="chief-print"><span class="chief-photo">' +
         imgTag(portraitOf(c), c.name) +
@@ -1062,7 +1060,7 @@
     if (state.sets) return state.sets;
     var sets = {};
 
-    sets.chiefs = CHIEFS.map(function (c) {
+    sets.chiefs = PAST_CHIEFS.map(function (c) {
       var facts = [['Tenure', span(c.from, c.to)]];
       if (c.born) facts.push(['Born', fix(c.born)]);
       if (c.died) facts.push(['Died', fix(c.died)]);
@@ -1077,7 +1075,7 @@
         copy: (c.bio || []).map(fix),
         subhead: 'Achievements',
         list: (c.achievements || []).map(fix),
-        sources: (c.sources || []).map(fix)
+        sources: []
       };
     });
 
@@ -1113,6 +1111,7 @@
         copy: (item.text || []).map(fix),
         subhead: item.caption ? 'Caption' : '',
         list: item.caption ? [fix(item.caption)] : [],
+        photos: (item.photos || []).slice(),
         sources: []
       };
     });
@@ -1149,7 +1148,15 @@
     }
     state.record.set = setName;
     state.record.index = Math.max(0, Math.min(list.length - 1, index || 0));
+    state.record.photoIndex = 0;
+    if (setName === 'films' && state.films.current) {
+      state.record.returnFilm = {
+        id: state.films.current.id,
+        time: dom.playerVideo ? dom.playerVideo.currentTime : 0
+      };
+    }
     dom.record.classList.remove('hidden');
+    byId('record-close-label').textContent = setName === 'films' ? 'Back to Video' : 'Close';
     paintRecord();
     resetIdle();
   }
@@ -1159,9 +1166,11 @@
     var list = sets[state.record.set] || [];
     var rec = list[state.record.index];
     if (!rec) return;
+    var photos = rec.photos && rec.photos.length ? rec.photos : [rec.img || FALLBACK_PHOTO];
+    state.record.photoIndex = Math.min(state.record.photoIndex, photos.length - 1);
 
     var img = byId('record-img');
-    img.src = rec.img || FALLBACK_PHOTO;
+    img.src = photos[state.record.photoIndex];
     img.alt = fix(rec.name || '');
     img.style.opacity = '';
     byId('record-fig').textContent = rec.fig || '';
@@ -1184,9 +1193,14 @@
         ? '<span class="record-subhead">' + esc(rec.subhead || 'Details') + '</span><ul class="record-list">' +
           rec.list.map(function (li) { return '<li>' + esc(li) + '</li>'; }).join('') + '</ul>'
         : '') +
-      (rec.sources && rec.sources.length
-        ? '<span class="record-subhead">Sources</span><div class="record-sources">' +
-          rec.sources.map(function (s) { return '<span class="record-source">' + esc(s) + '</span>'; }).join('') + '</div>'
+      (photos.length > 1
+        ? '<span class="record-subhead">Photographs</span><div class="record-photo-strip">' +
+          photos.map(function (src, i) {
+            return '<button class="record-photo-thumb' + (i === state.record.photoIndex ? ' is-active' : '') +
+              '" data-act="record-photo" data-index="' + i + '" aria-label="Show photograph ' + (i + 1) +
+              ' of ' + photos.length + '" aria-pressed="' + (i === state.record.photoIndex ? 'true' : 'false') + '">' +
+              '<img src="' + esc(src) + '" alt="" /></button>';
+          }).join('') + '</div>'
         : '');
 
     byId('record-body').innerHTML = body;
@@ -1198,10 +1212,36 @@
     var list = sets[state.record.set] || [];
     if (!list.length) return;
     state.record.index = (state.record.index + delta + list.length) % list.length;
+    state.record.photoIndex = 0;
     paintRecord();
   }
 
-  function closeRecord() { dom.record.classList.add('hidden'); }
+  function selectRecordPhoto(index) {
+    var sets = buildRecordSets();
+    var list = sets[state.record.set] || [];
+    var rec = list[state.record.index];
+    if (!rec || !rec.photos || index < 0 || index >= rec.photos.length) return;
+    state.record.photoIndex = index;
+    var img = byId('record-img');
+    img.src = rec.photos[index];
+    img.alt = fix(rec.name || '');
+    qsa('.record-photo-thumb', byId('record-body')).forEach(function (button, i) {
+      var selected = i === index;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  function closeRecord() {
+    dom.record.classList.add('hidden');
+    var returnFilm = state.record.returnFilm;
+    state.record.returnFilm = null;
+    byId('record-close-label').textContent = 'Close';
+    if (returnFilm) {
+      state.filmResumeTime = returnFilm.time || 0;
+      openFilm(returnFilm.id);
+    }
+  }
 
   /* ============================================================
      OVERLAY — photo viewer
@@ -1235,7 +1275,10 @@
         '<img src="' + esc(it.src) + '" alt="" onerror="this.style.opacity=0" /></button>';
     }).join('');
     var active = qs('.strip-thumb.is-on', byId('lightbox-strip'));
-    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (active) {
+      var strip = byId('lightbox-strip');
+      strip.scrollLeft = active.offsetLeft - strip.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+    }
   }
 
   function stepLightbox(delta) {
@@ -1315,35 +1358,15 @@
 
   function resetIdle() {
     clearTimeout(state.idleTimer);
-    clearInterval(state.idleCountTimer);
-    if (!dom.idle.classList.contains('hidden')) hideIdle();
     state.idleTimer = setTimeout(startIdle, IDLE_MS);
   }
 
   function startIdle() {
-    if (isOverlayOpen()) { state.idleTimer = setTimeout(startIdle, IDLE_MS); return; }
-    state.idleLeft = IDLE_COUNT;
-    byId('idle-count').textContent = state.idleLeft;
-    dom.idle.classList.remove('hidden');
-    clearInterval(state.idleCountTimer);
-    state.idleCountTimer = setInterval(function () {
-      state.idleLeft -= 1;
-      byId('idle-count').textContent = Math.max(0, state.idleLeft);
-      if (state.idleLeft <= 0) {
-        clearInterval(state.idleCountTimer);
-        hideIdle();
-        navigate('#/welcome', { replace: true });
-      }
-    }, 1000);
-  }
-
-  function hideIdle() {
-    dom.idle.classList.add('hidden');
-    clearInterval(state.idleCountTimer);
-  }
-
-  function isOverlayOpen() {
-    return !dom.player.classList.contains('hidden') || !dom.lightbox.classList.contains('hidden') || !dom.record.classList.contains('hidden');
+    state.record.returnFilm = null;
+    closeRecord();
+    closeFilm();
+    closeLightbox();
+    navigate('#/welcome', { replace: true });
   }
 
   function closeTopOverlay() {
@@ -1490,6 +1513,9 @@
       case 'record-next':
         stepRecord(1);
         break;
+      case 'record-photo':
+        selectRecordPhoto(+target.dataset.index);
+        break;
       case 'college-open':
         openRecord('college', +target.dataset.index || 0);
         break;
@@ -1507,12 +1533,10 @@
         break;
       case 'film-read':
         openRecord('films', filmIndex(target.dataset.id));
+        closeFilm();
         break;
       case 'film-next':
         openFilm(nextFilmId());
-        break;
-      case 'idle-stay':
-        hideIdle();
         break;
       default:
         break;
@@ -1534,6 +1558,7 @@
   }
 
   function onKeyDown(ev) {
+    resetIdle();
     if (ev.key === 'Escape') {
       if (closeTopOverlay()) { ev.preventDefault(); return; }
       if (document.body.dataset.section !== 'welcome') {
@@ -1563,8 +1588,6 @@
     dom.record = byId('record');
     dom.player = byId('player');
     dom.playerVideo = byId('player-video');
-    dom.idle = byId('idle');
-
     scaleStage();
     window.addEventListener('resize', scaleStage);
 
@@ -1574,7 +1597,13 @@
 
     var video = dom.playerVideo;
     video.addEventListener('timeupdate', updatePlayerTime);
-    video.addEventListener('loadedmetadata', updatePlayerTime);
+    video.addEventListener('loadedmetadata', function () {
+      if (state.filmResumeTime > 0) {
+        try { video.currentTime = state.filmResumeTime; } catch (e) {}
+        state.filmResumeTime = 0;
+      }
+      updatePlayerTime();
+    });
     video.addEventListener('error', function () {
       if (dom.player.classList.contains('hidden')) return;
       byId('player-missing').classList.remove('hidden');

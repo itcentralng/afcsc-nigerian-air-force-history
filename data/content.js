@@ -2644,9 +2644,19 @@ window.HOF_CONTENT = {
       "eyebrow": "Department of Air Warfare",
       "title": "History of the Department of Air Warfare",
       "intro": "The Department of Air Warfare teaches airpower to every student of the College: how it is planned, commanded and integrated with land and maritime forces.",
-      "hero": "assets/photos/05-air-warfare/department-of-air-warfare-hero-seminar-2024.jpg",
-      "heroCaption": "Department of Air Warfare seminar, Jaji, February 2024",
+      "hero": "assets/photos/05-air-warfare/vintage-aircraft-outside-air-faculty-building.png",
+      "heroCaption": "Vintage aircraft outside the Air Faculty building",
       "items": [
+        {
+          "date": "1975–1979",
+          "title": "From Army College to tri-Service College",
+          "text": [
+            "At its establishment in 1975, the institution was known as the Army Command and Staff College and trained middle-cadre Nigerian Army officers in command and staff duties. Senior Officers Courses 1 and 2, each six months long, began in May 1976 and January 1977 respectively. The first full course, ACSC 1, began in September 1977 with 62 Nigerian Army officers, two officers each from the Nigerian Navy and Nigerian Air Force, and two officers from Guyana; it graduated in July 1978. In 1978, the Joint Chiefs of Staff Committee approved upgrading ACSC Jaji to a tri-Service institution. In 1979, the College was redesignated the Command and Staff College, Jaji."
+          ],
+          "photos": [
+            "assets/photos/05-air-warfare/vintage-aircraft-outside-air-faculty-building.png"
+          ]
+        },
         {
           "date": "12 September 1977",
           "title": "The first Air Force students",
@@ -2654,9 +2664,19 @@ window.HOF_CONTENT = {
             "Two Nigerian Air Force officers joined Senior Officers Course 3, the first tri-service course of the College."
           ],
           "photos": [
-            "assets/photos/05-air-warfare/1977-first-naf-students-context.jpg"
+            "assets/photos/05-air-warfare/vintage-aircraft-outside-air-faculty-building.png"
           ],
-          "caption": "College case-study presenter, 2026"
+          "caption": "The first Air Force students"
+        },
+        {
+          "date": "16 March 1978 – February 1979",
+          "title": "The Air Wing and JCSS",
+          "text": [
+            "Under the Nigerian Air Force Establishment for 1975–80 and Establishment Order 01/78 of 16 March 1978, the Air Wing of the Command and Staff College and the Nigerian Air Force Junior Command and Staff School (JCSS) were established. The Air Wing was operationally responsible to HQ NAF and administratively to the Commandant, CSC Jaji. The JCSS was operationally responsible to HQ NAF and administered by the Commander, Ground Training Group (GTG), Kaduna. Its first course began at NAF Kaduna in February 1979. The Royal Air Force Advisory Team (RAFAT) provided the pioneer directing staff and chief instructors for both units; these positions have since been fully Nigerianised."
+          ],
+          "photos": [
+            "assets/photos/05-air-warfare/vintage-aircraft-outside-air-faculty-building.png"
+          ]
         },
         {
           "date": "26 February 1979",
@@ -2665,32 +2685,9 @@ window.HOF_CONTENT = {
             "The Junior Course of the Air Faculty was established by Major General J.O. Bajowa, Commandant, Command and Staff College."
           ],
           "photos": [
-            "assets/photos/05-air-warfare/1979-air-faculty-context.jpg"
+            "assets/photos/05-air-warfare/02-jo-bajowa.jpg"
           ],
-          "caption": "A College lecturer on technology and future warfare, 2026"
-        },
-        {
-          "date": "August 1984",
-          "title": "Tri-service insignia",
-          "text": [
-            "A new College insignia was introduced to represent the tri-service status of the CSC."
-          ],
-          "photos": [
-            "assets/photos/04-college/afcsc-crest.png",
-            "assets/photos/04-college/1984-08-tri-service-insignia-2024-context.jpg"
-          ],
-          "caption": "The crest of the Armed Forces Command and Staff College"
-        },
-        {
-          "date": "17 January 1999",
-          "title": "Air Force leadership of the College",
-          "text": [
-            "Air Vice Marshal A.O. Ogundana was appointed the first Nigerian Air Force Commandant after the leadership of the CSC was ceded to the NAF."
-          ],
-          "photos": [
-            "assets/photos/05-air-warfare/1999-air-warfare-leadership-context.jpg"
-          ],
-          "caption": "The College Commandant addresses participants, 2026"
+          "caption": "Major General J.O. Bajowa, Commandant, Command and Staff College"
         },
         {
           "date": "2 December 2002",

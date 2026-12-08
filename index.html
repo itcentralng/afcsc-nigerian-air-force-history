@@ -35,7 +35,7 @@
         <nav class="topbar-actions" aria-label="Exhibition controls">
           <button class="btn btn--paper" id="topbar-back" data-act="go" data-route="#/welcome">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
-            <span id="topbar-back-label">Contents</span>
+            <span id="topbar-back-label">Back</span>
           </button>
           <button class="btn btn--navy btn--icon" data-act="exit-app" aria-label="Close the Hall of Fame">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -101,7 +101,7 @@
           <div class="record-actions">
             <button class="btn btn--navy" data-act="record-close">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-              Close
+              <span id="record-close-label">Close</span>
             </button>
           </div>
           <div class="record-body" id="record-body"></div>
@@ -135,15 +135,6 @@
           <div class="player-scrub" id="player-scrub" role="slider" aria-label="Seek"><div class="player-scrub-fill" id="player-scrub-fill"></div></div>
           <button class="btn btn--glass" data-act="film-read" id="player-read">Read the story</button>
           <button class="btn btn--glass" data-act="film-next" id="player-next">Next film</button>
-        </div>
-      </div>
-
-      <!-- ============ IDLE WARNING ============ -->
-      <div class="idle hidden" id="idle" data-act="idle-stay">
-        <div class="idle-card">
-          <div class="idle-ring"><span id="idle-count">10</span></div>
-          <div class="idle-title">Are you still exploring?</div>
-          <div class="idle-sub">Touch anywhere to carry on. The Hall of Fame will return to its welcome screen shortly.</div>
         </div>
       </div>
 

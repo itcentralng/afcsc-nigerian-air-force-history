@@ -537,6 +537,10 @@ svg { flex: none; }
 .record-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .record-list li { position: relative; padding-left: 26px; font-size: 18px; line-height: 1.5; color: var(--ink); }
 .record-list li::before { content: ''; position: absolute; left: 4px; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--brass); }
+.record-photo-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-photo-thumb { width: 96px; height: 64px; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-sm); opacity: 0.65; }
+.record-photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.record-photo-thumb.is-active { border-color: var(--brass); opacity: 1; }
 .record-sources { display: flex; flex-wrap: wrap; gap: 8px; }
 .record-source { padding: 6px 12px; border-radius: 999px; background: var(--muted); font-size: 14px; color: var(--muted-fg); }
 .record-pager { display: flex; gap: 10px; padding-top: 10px; }
