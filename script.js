@@ -653,7 +653,13 @@
     var film = filmForYear(ev.year) || (state.era >= 4 ? filmById('sixty') : filmById('birth'));
 
     var neighbours = [list[index + 1], list[index + 2], list[index - 1]].filter(Boolean);
-    var stack = '<div class="print-frame naf-print naf-print--a"><div class="photo photo--plain">' + imgTag(photoOf(ev), ev.title) + '</div></div>';
+    var photoList = ev.photos || [];
+    var photoHint = photoList.length > 1
+      ? '<span class="daw-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/><path d="M11 8v6M8 11h6"/></svg></span>'
+      : '';
+    var stack = '<button type="button" class="print-frame naf-print naf-print--a" data-act="naf-photos" aria-label="View ' +
+      photoList.length + ' photographs for ' + esc(ev.title) + '"><span class="photo photo--plain">' +
+      imgTag(photoOf(ev), ev.title) + photoHint + '</span></button>';
     if (neighbours[0]) {
       stack += '<div class="print-frame naf-print naf-print--b"><div class="photo photo--plain">' + imgTag(photoOf(neighbours[0]), neighbours[0].title) + '</div></div>';
     }
@@ -1500,6 +1506,18 @@
       case 'naf-next':
         state.moment = (state.moment || 0) + 1;
         paintTimeline();
+        break;
+      case 'naf-photos':
+        var currentEvent = eraEvents(state.era)[state.moment || 0];
+        if (currentEvent && currentEvent.photos && currentEvent.photos.length) {
+          openLightbox(currentEvent.photos.map(function (src) {
+            return {
+              src: src,
+              caption: fix(currentEvent.caption || currentEvent.title || ''),
+              date: currentEvent.date || currentEvent.year
+            };
+          }), 0, 'Nigerian Air Force');
+        }
         break;
       case 'record':
         openRecord(target.dataset.set || 'chiefs', +target.dataset.index || 0);

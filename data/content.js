@@ -1260,13 +1260,25 @@ window.HOF_CONTENT = {
     {
       "year": 2021,
       "date": "20 May 2021",
-      "title": "Three JF-17 Thunder inducted",
+      "title": "Inauguration of JF-17 aircraft into the Nigerian Air Force",
       "text": [
-        "Induction of three Pakistani JF-17 Thunder to the Nigerian Air Force. The Ceremony was done to mark the end of the 2021 Nigerian Air Force Day Celebration."
+        "Three Pakistani JF-17 Thunder aircraft were inducted into the Nigerian Air Force on 20 May 2021, marking the end of the 2021 Nigerian Air Force Day celebrations."
       ],
       "photos": [
         "assets/history/image135.jpeg",
-        "assets/history/image136.jpeg"
+        "assets/history/image136.jpeg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-01.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-02.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-03.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-04.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-05.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-06.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-07.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-08.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-09.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-10.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-11.jpg",
+        "assets/photos/06-timeline/2021-jf17-inauguration-12.jpg"
       ]
     },
     {
