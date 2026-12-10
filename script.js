@@ -168,7 +168,7 @@
 
   function imgTag(src, alt, cls) {
     return '<img class="' + (cls || '') + '" src="' + esc(src || FALLBACK_PHOTO) + '" alt="' + esc(alt || '') +
-      '" loading="lazy" onerror="this.style.opacity=0" />';
+      '" loading="lazy" draggable="false" onerror="this.style.opacity=0" />';
   }
 
   function eventsIn(from, to) {
@@ -699,19 +699,20 @@
     var next = list[(index + 1) % list.length];
     var film = filmForYear(ev.year) || (state.era >= 4 ? filmById('sixty') : filmById('birth'));
 
-    var neighbours = [list[index + 1], list[index + 2], list[index - 1]].filter(Boolean);
     var photoList = ev.photos || [];
-    var photoHint = photoList.length > 1
-      ? '<span class="daw-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/><path d="M11 8v6M8 11h6"/></svg></span>'
-      : '';
-    var stack = '<button type="button" class="print-frame naf-print naf-print--a" data-act="naf-photos" aria-label="View ' +
-      photoList.length + ' photographs for ' + esc(ev.title) + '"><span class="photo photo--plain">' +
+    var photoHint = '<span class="daw-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/><path d="M11 8v6M8 11h6"/></svg></span>';
+    var nextIdx = (index + 1) % list.length;
+    var next2Idx = (index + 2) % list.length;
+    var stack = '<button type="button" class="print-frame naf-print naf-print--a" data-act="naf-photos" data-moment="' + index + '" aria-label="View ' +
+      photoList.length + ' photographs for ' + esc(ev.title) + '. Swipe up for the next moment."><span class="photo photo--plain">' +
       imgTag(photoOf(ev), ev.title) + photoHint + '</span></button>';
-    if (neighbours[0]) {
-      stack += '<div class="print-frame naf-print naf-print--b"><div class="photo photo--plain">' + imgTag(photoOf(neighbours[0]), neighbours[0].title) + '</div></div>';
+    if (list.length > 1) {
+      var n1 = list[nextIdx];
+      stack += '<button type="button" class="print-frame naf-print naf-print--b" data-act="naf-photos" data-moment="' + nextIdx + '" aria-label="View photographs for ' + esc(n1.title) + '"><span class="photo photo--plain">' + imgTag(photoOf(n1), n1.title) + '</span></button>';
     }
-    if (neighbours[1]) {
-      stack += '<div class="print-frame naf-print naf-print--c"><div class="photo photo--plain">' + imgTag(photoOf(neighbours[1]), neighbours[1].title) + '</div></div>';
+    if (list.length > 2) {
+      var n2 = list[next2Idx];
+      stack += '<button type="button" class="print-frame naf-print naf-print--c" data-act="naf-photos" data-moment="' + next2Idx + '" aria-label="View photographs for ' + esc(n2.title) + '"><span class="photo photo--plain">' + imgTag(photoOf(n2), n2.title) + '</span></button>';
     }
     if (film) {
       stack += '<button class="naf-film-card" data-act="film" data-id="' + esc(film.id) + '">' +
@@ -719,6 +720,8 @@
         '<span class="fc-body"><span class="fc-kicker">Film</span><span class="fc-title">' + esc(film.title) + '</span></span>' +
         '<span class="fc-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg></span></button>';
     }
+
+    stack += '<div class="naf-swipe-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m6 8 6-6 6 6"/><path d="m6 16 6 6 6-6"/></svg><span>Swipe up for next moment · Tap a photo to enlarge</span></div>';
 
     var paragraphs = (ev.text || []).slice(0, 2).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     var yearCards = years.map(function (y) {
@@ -744,6 +747,138 @@
       '<div class="naf-meta"><span class="muted">Next: ' + esc(next.title) + '</span></div>' +
       '</div></div>' +
       '<div class="naf-years">' + yearCards + '</div>';
+
+    bindNafStack();
+  }
+
+  var nafStackWin = null;
+
+  function bindNafStack() {
+    var stackEl = qs('.naf-media-stack');
+    if (!stackEl) return;
+    var front = qs('.naf-print--a', stackEl);
+    if (!front) return;
+
+    if (nafStackWin) {
+      window.removeEventListener('pointermove', nafStackWin.move);
+      window.removeEventListener('pointerup', nafStackWin.up);
+      window.removeEventListener('pointercancel', nafStackWin.up);
+      nafStackWin = null;
+    }
+
+    var drag = null;
+    var tween = 0;
+
+    function easeOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
+    function easeInCubic(p) { return p * p * p; }
+
+    function setDragVars(x, y, r) {
+      front.style.setProperty('--drag-x', x.toFixed(1) + 'px');
+      front.style.setProperty('--drag-y', y.toFixed(1) + 'px');
+      front.style.setProperty('--drag-r', r.toFixed(2) + 'deg');
+    }
+
+    function tweenVars(fromX, fromY, fromR, toX, toY, toR, dur, ease, done) {
+      var id = ++tween;
+      var t0 = Date.now();
+      function frame() {
+        if (id !== tween) return;
+        var p = Math.min(1, (Date.now() - t0) / dur);
+        var e = ease(p);
+        setDragVars(fromX + (toX - fromX) * e, fromY + (toY - fromY) * e, fromR + (toR - fromR) * e);
+        if (p < 1) requestAnimationFrame(frame);
+        else if (done) done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function onDown(ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      var print = ev.target.closest ? ev.target.closest('.naf-print') : null;
+      if (!print) return;
+      tween++;
+      if (front.style.opacity === '0') { paintTimeline(); return; }
+      front.style.opacity = '';
+      front.style.transition = '';
+      drag = {
+        id: ev.pointerId,
+        isFront: print === front,
+        x: ev.clientX,
+        y: ev.clientY,
+        dx: 0,
+        dy: 0,
+        r: 0,
+        moved: false,
+        t: Date.now(),
+        scale: stageScale() || 1
+      };
+    }
+
+    function onMove(ev) {
+      if (!drag || drag.id !== ev.pointerId) return;
+      drag.dx = (ev.clientX - drag.x) / drag.scale;
+      drag.dy = (ev.clientY - drag.y) / drag.scale;
+      drag.r = Math.max(-14, Math.min(14, drag.dx * 0.02));
+      if (Math.abs(drag.dx) > 10 || Math.abs(drag.dy) > 10) drag.moved = true;
+      if (drag.moved && drag.isFront) {
+        front.classList.add('is-dragging');
+        setDragVars(drag.dx, drag.dy, drag.r);
+      }
+    }
+
+    function onUp(ev) {
+      if (!drag || drag.id !== ev.pointerId) return;
+      var d = drag;
+      drag = null;
+      front.classList.remove('is-dragging');
+      if (!d.moved) return;
+      state.suppressClick = true;
+      var adx = Math.abs(d.dx);
+      var ady = Math.abs(d.dy);
+      var vel = Math.max(adx, ady) / Math.max(1, Date.now() - d.t);
+      var vertical = ady >= adx;
+      var commit = vertical
+        ? (ady > 90 || (ady > 36 && vel > 0.35))
+        : (adx > 90 || (adx > 36 && vel > 0.35));
+      if (!commit) {
+        if (d.isFront) tweenVars(d.dx, d.dy, d.r, 0, 0, 0, 220, easeOutCubic, null);
+        return;
+      }
+      var dir, toX, toY, toR;
+      if (vertical) {
+        dir = d.dy < 0 ? 1 : -1;
+        toX = d.dx * 1.4;
+        toY = dir > 0 ? -620 : 620;
+        toR = d.r + (dir > 0 ? -8 : 8);
+      } else {
+        dir = d.dx < 0 ? 1 : -1;
+        toX = dir > 0 ? -760 : 760;
+        toY = d.dy * 1.4;
+        toR = d.r + (dir > 0 ? -10 : 10);
+      }
+      state.moment = (state.moment || 0) + dir;
+      front.style.transition = 'opacity 280ms ease-in';
+      front.style.opacity = '0';
+      tweenVars(d.isFront ? d.dx : 0, d.isFront ? d.dy : 0, d.isFront ? d.r : 0,
+        toX, toY, toR, 280, easeInCubic, function () { paintTimeline(); });
+    }
+
+    stackEl.addEventListener('pointerdown', onDown);
+
+    var wheelCool = 0;
+    stackEl.addEventListener('wheel', function (ev) {
+      if (Math.abs(ev.deltaY) < 8) return;
+      var now = Date.now();
+      if (now - wheelCool < 350) return;
+      wheelCool = now;
+      state.moment = (state.moment || 0) + (ev.deltaY < 0 ? 1 : -1);
+      paintTimeline();
+    }, { passive: true });
+
+    nafStackWin = { move: onMove, up: onUp };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   /* ============================================================
@@ -1316,6 +1451,9 @@
     byId('lightbox-total').textContent = pad2(box.list.length);
     byId('lightbox-collection').textContent = box.collection;
     var img = byId('lightbox-img');
+    img.style.transform = '';
+    img.style.opacity = '';
+    img.style.transition = '';
     img.src = item.src;
     img.alt = fix(item.caption || '');
     img.style.animation = 'none';
@@ -1555,7 +1693,8 @@
         paintTimeline();
         break;
       case 'naf-photos':
-        var currentEvent = eraEvents(state.era)[state.moment || 0];
+        var photoMoment = target.dataset.moment !== undefined ? +target.dataset.moment : (state.moment || 0);
+        var currentEvent = eraEvents(state.era)[photoMoment];
         if (currentEvent && currentEvent.photos && currentEvent.photos.length) {
           openLightbox(currentEvent.photos.map(function (src) {
             return {
@@ -1688,6 +1827,52 @@
     });
 
     dom.player.addEventListener('pointermove', function () { resetIdle(); });
+
+    var lbFrame = byId('lightbox-frame');
+    var lbDrag = null;
+    lbFrame.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      lbDrag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, moved: false, t: Date.now() };
+      try { lbFrame.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    lbFrame.addEventListener('pointermove', function (ev) {
+      if (!lbDrag || lbDrag.id !== ev.pointerId) return;
+      lbDrag.dx = ev.clientX - lbDrag.x;
+      lbDrag.dy = ev.clientY - lbDrag.y;
+      if (Math.abs(lbDrag.dx) > 8 || Math.abs(lbDrag.dy) > 8) lbDrag.moved = true;
+      if (lbDrag.moved) {
+        var img = byId('lightbox-img');
+        img.style.animation = 'none';
+        img.style.transition = 'none';
+        img.style.transform = 'translate(' + lbDrag.dx + 'px,' + lbDrag.dy + 'px) rotate(' + (lbDrag.dx * 0.015).toFixed(2) + 'deg)';
+      }
+    });
+    function lbEnd(ev) {
+      if (!lbDrag || lbDrag.id !== ev.pointerId) return;
+      var d = lbDrag;
+      lbDrag = null;
+      if (!d.moved) return;
+      var img = byId('lightbox-img');
+      var adx = Math.abs(d.dx);
+      var ady = Math.abs(d.dy);
+      var vel = Math.max(adx, ady) / Math.max(1, Date.now() - d.t);
+      img.style.transition = 'transform 240ms var(--ease), opacity 240ms var(--ease)';
+      if (ady > adx && d.dy > 90) {
+        img.style.transform = 'translateY(140px)';
+        img.style.opacity = '0';
+        setTimeout(function () { closeLightbox(); }, 190);
+        return;
+      }
+      if (adx >= ady && (adx > 70 || (adx > 34 && vel > 0.3))) {
+        stepLightbox(d.dx < 0 ? 1 : -1);
+        return;
+      }
+      img.style.transform = '';
+      img.style.opacity = '';
+      setTimeout(function () { img.style.transition = ''; }, 260);
+    }
+    lbFrame.addEventListener('pointerup', lbEnd);
+    lbFrame.addEventListener('pointercancel', lbEnd);
 
     if (!location.hash) history.replaceState(null, '', '#/welcome');
     window.addEventListener('hashchange', onHashChange);

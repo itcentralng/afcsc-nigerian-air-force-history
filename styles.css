@@ -344,10 +344,19 @@ svg { flex: none; }
 .naf-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: 64px; align-items: stretch; padding-bottom: 10px; }
 .naf-media { position: relative; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .naf-media-stack { position: relative; width: 100%; max-width: 640px; height: 100%; display: flex; align-items: center; justify-content: center; }
-.naf-print { position: absolute; width: 560px; transform-origin: center; }
+.naf-print { position: absolute; width: 560px; transform-origin: center; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.naf-print img { -webkit-user-drag: none; pointer-events: none; }
+.naf-print--a { --drag-x: 0px; --drag-y: 0px; --drag-r: 0deg; }
+.naf-print--a.is-dragging { animation-play-state: paused; cursor: grabbing; }
+.naf-print--a.is-dragging .photo { box-shadow: var(--shadow-lift); }
+.naf-print--b, .naf-print--c { cursor: pointer; }
+.naf-print--b:hover, .naf-print--c:hover { filter: brightness(1.04); }
+.naf-swipe-hint { position: absolute; z-index: 5; left: 50%; bottom: -34px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted-fg); white-space: nowrap; pointer-events: none; }
+.naf-swipe-hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: swipe-hint 1.8s ease-in-out infinite; }
+@keyframes swipe-hint { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-3px); } }
 .naf-print .photo { height: 330px; }
 .naf-print .photo img { animation: ken-burns 16s var(--ease) forwards; object-position: center 28%; }
-.naf-print--a { z-index: 3; transform: rotate(-2deg) translate(-26px, -14px); animation: float-a 7s ease-in-out infinite; }
+.naf-print--a { z-index: 3; transform: rotate(calc(-2deg + var(--drag-r, 0deg))) translate(calc(-26px + var(--drag-x, 0px)), calc(-14px + var(--drag-y, 0px))); animation: float-a 7s ease-in-out infinite; }
 .naf-print--b { z-index: 2; width: 400px; transform: rotate(3.4deg) translate(140px, 100px); animation: float-b 8.5s ease-in-out infinite; }
 .naf-print--b .photo { height: 214px; }
 .naf-print--b .photo-cap { font-size: 14px; }
@@ -495,7 +504,9 @@ svg { flex: none; }
 .lightbox-of { font-size: 15px; color: var(--on-dark-muted); }
 .lightbox-collection { color: var(--on-dark-muted); letter-spacing: 0.18em; }
 .lightbox-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 34px; padding: 0 40px; }
-.lightbox-frame { position: relative; max-width: 1240px; height: 100%; display: flex; align-items: center; justify-content: center; }
+.lightbox-frame { position: relative; max-width: 1240px; height: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+.lightbox-frame:active { cursor: grabbing; }
+.lightbox-frame img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 .lightbox-frame img { height: 100%; width: auto; max-width: 100%; object-fit: contain; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7); background: #000; animation: zoom-in 420ms var(--ease); }
 .lightbox-prev, .lightbox-next { z-index: 3; }
 .lightbox-foot { position: relative; z-index: 2; flex: none; padding: 20px 40px 28px; }
@@ -664,7 +675,7 @@ svg { flex: none; }
 @keyframes zoom-in { from { opacity: 0; transform: scale(0.965); } to { opacity: 1; transform: none; } }
 @keyframes ken-burns { from { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-@keyframes float-a { 0%, 100% { transform: rotate(-2deg) translate(-26px, -14px); } 50% { transform: rotate(-2deg) translate(-26px, -40px); } }
+@keyframes float-a { 0%, 100% { transform: rotate(calc(-2deg + var(--drag-r, 0deg))) translate(calc(-26px + var(--drag-x, 0px)), calc(-14px + var(--drag-y, 0px))); } 50% { transform: rotate(calc(-2deg + var(--drag-r, 0deg))) translate(calc(-26px + var(--drag-x, 0px)), calc(-40px + var(--drag-y, 0px))); } }
 @keyframes float-b { 0%, 100% { transform: rotate(3.4deg) translate(140px, 100px); } 50% { transform: rotate(3.4deg) translate(140px, 74px); } }
 @keyframes float-c { 0%, 100% { transform: rotate(-6deg) translate(-180px, 124px); } 50% { transform: rotate(-6deg) translate(-180px, 96px); } }
 @keyframes float-card { 0%, 100% { transform: rotate(1.6deg) translateY(4px); } 50% { transform: rotate(1.6deg) translateY(-14px); } }
